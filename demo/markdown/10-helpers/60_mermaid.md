@@ -100,7 +100,7 @@ stateDiagram-v2
 ```
 ````
 
-Steps of 25. For another value: `<!-- .element: style="--tc-mermaid-zoom: 1.4" -->`.
+Steps of 25.
 
 ##==##
 
@@ -134,19 +134,34 @@ flowchart TD
 
 `fragment` makes the block a fragment, the other words choose how it appears.
 
+##==##
+
+# Anything else: `.element`
+
+An `id`, a `data-*`, an `aria-label`, a `style`… go on the figure with the reveal.js comment, right after the block. Here the zoom is set with a custom property (`--tc-mermaid-zoom`) for a value between two steps.
+
+```mermaid h-400 center
+flowchart LR
+  A["Commit"] --> B["Build"] --> C["Test"] --> D["Deploy"]
+```
+
+<!-- .element: id="pipeline" data-step="2" aria-label="Build pipeline" style="--tc-mermaid-zoom: 0.9" -->
+
 ##--##
 
 <!-- .slide: class="with-code" -->
 
-# Anything else: `.element`
+# Code to produce / Markdown
 
 ````markdown
-```mermaid h-400
+# Anything else: `.element`
+
+```mermaid h-400 center
 flowchart LR
-  A --> B
+  A["Commit"] --> B["Build"] --> C["Test"] --> D["Deploy"]
 ```
 
-<!-- .element: id="pipeline" data-step="2" aria-label="Build pipeline" -->
+<!-- .element: id="pipeline" data-step="2" aria-label="Build pipeline" style="--tc-mermaid-zoom: 0.9" -->
 ````
 
-An `id`, a `data-*`, a `style`, an `aria-label`… go on the figure with reveal.js `<!-- .element: … -->`, right after the block.
+The comment applies to the figure. `class` is replaced, not merged: select `figure[data-tc-mermaid]` in your CSS.

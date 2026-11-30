@@ -77,6 +77,9 @@ of the room.
   drawing from the top center of its box. Below 100 it shrinks; above 100 it
   grows **downward and sideways** (never over the text above) and may leave
   the box or the slide: leave room for it, it is your call.
+  A wide diagram already fills the width of the slide, so above 100 its sides
+  are cropped: zoom in on narrow or tall diagrams, and zoom out (`zoom-75`) the
+  wide ones.
 - For another value, set the custom property yourself:
   `<!-- .element: style="--tc-mermaid-zoom: 1.4" -->` (see section 3).
 - The room kept for the title is `--tc-mermaid-reserved-height` (default

@@ -12,6 +12,8 @@ import { waitForDeckReady } from './helpers';
  */
 
 const FIGURE = '.reveal .slides figure[data-tc-mermaid]';
+// Diagrams of the demo (helpers/60_mermaid.md).
+const DIAGRAMS = 5;
 const MERMAID_REQUEST = /\/vendor\/mermaid\//;
 // Mermaid is split in many chunks, but only the ones the diagrams need are
 // fetched: stay far below the ~100 files shipped (contract test).
@@ -45,7 +47,7 @@ test.describe('in the demo', () => {
 
         await page.goto('/index.html?data-type=helpers');
         await waitForDeckReady(page);
-        await allRendered(page, 4);
+        await allRendered(page, DIAGRAMS);
 
         for (const figure of await page.locator(FIGURE).all()) {
             await expect(figure.locator('svg')).toHaveCount(1);
@@ -59,7 +61,7 @@ test.describe('in the demo', () => {
     }) => {
         await page.goto('/index.html?data-type=helpers');
         await waitForDeckReady(page);
-        await allRendered(page, 4);
+        await allRendered(page, DIAGRAMS);
 
         // The slide is hidden: the SVG has no box yet, but Mermaid measured
         // the diagram at the deck size, so its viewBox is the real one.
@@ -94,7 +96,7 @@ test.describe('in the demo', () => {
     }) => {
         await page.goto('/index.html?data-type=helpers');
         await waitForDeckReady(page);
-        await allRendered(page, 4);
+        await allRendered(page, DIAGRAMS);
 
         const fragment = page.locator(`${FIGURE}.fade-up`);
         await fragment.evaluate((el) => {
@@ -125,7 +127,7 @@ test.describe('in the demo', () => {
                 `/index.html?data-type=helpers&data-theme=${theme}`
             );
             await waitForDeckReady(page);
-            await allRendered(page, 4);
+            await allRendered(page, DIAGRAMS);
             return page
                 .locator(FIGURE)
                 .first()
@@ -140,6 +142,25 @@ test.describe('in the demo', () => {
         expect(light).not.toBe('');
         expect(dark).not.toBe('');
         expect(dark).not.toBe(light);
+    });
+
+    test('reveal.js .element attributes land on the figure, whose diagram still renders', async ({
+        page,
+    }) => {
+        await page.goto('/index.html?data-type=helpers');
+        await waitForDeckReady(page);
+        await allRendered(page, DIAGRAMS);
+
+        const figure = page.locator(`${FIGURE}#pipeline`);
+        await expect(figure).toHaveCount(1);
+        await expect(figure).toHaveAttribute('data-step', '2');
+        await expect(figure).toHaveAttribute('aria-label', 'Build pipeline');
+        await expect(figure.locator('svg')).toHaveCount(1);
+        // The custom property of its `style` reaches the SVG zoom.
+        const zoom = await figure.evaluate((el) =>
+            getComputedStyle(el).getPropertyValue('--tc-mermaid-zoom').trim()
+        );
+        expect(zoom).toBe('0.9');
     });
 
     test('a deck without a diagram never requests Mermaid', async ({
@@ -160,7 +181,7 @@ test.describe('in the demo', () => {
         const requests = trackMermaidRequests(page);
         await page.goto('/index.html?data-type=helpers');
         await waitForDeckReady(page);
-        await allRendered(page, 4);
+        await allRendered(page, DIAGRAMS);
 
         const entry = requests.filter((u) =>
             u.endsWith('/vendor/mermaid/dist/mermaid.esm.min.mjs')
@@ -227,7 +248,7 @@ test.describe('size and zoom', () => {
     test.beforeEach(async ({ page }) => {
         await page.goto('/index.html?data-type=helpers');
         await waitForDeckReady(page);
-        await allRendered(page, 4);
+        await allRendered(page, DIAGRAMS);
     });
 
     test('a diagram is drawn bigger than its natural size by default', async ({
