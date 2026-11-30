@@ -186,6 +186,14 @@ Structuring decisions are recorded as Architecture Decision Records (ADRs) in `d
 - Create an ADR from [`docs/adr/0000-template.md`](docs/adr/0000-template.md) for any new structuring decision, and add it to the index in the same pull request.
 - Never edit an **accepted** ADR to reflect a change of mind — create a new ADR that supersedes it instead.
 
+## Epics
+
+Work is organized in epics, tracked in [`docs/epics/`](docs/epics/README.md). Before working on an issue, read `docs/epics/README.md` and the epic file that lists it: they hold the decisions already taken and the next action.
+
+- **One issue = one pull request.** An issue too big for one pull request is split into child issues when you start it.
+- Update the epic file in the same pull request: status, pull request number, decisions, next action.
+- TalkControl is agnostic of downstream themes: never name a consumer theme in code, docs, demo or issues. Say "light deck", "dark deck", "custom theme".
+
 ## AI tooling
 
 This repo ships configuration for several agent tools (Claude Code, Gemini CLI, opencode, `.agents/`-compatible tools). Two rules keep it maintainable:
