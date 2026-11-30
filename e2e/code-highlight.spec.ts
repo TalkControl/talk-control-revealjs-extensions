@@ -150,6 +150,56 @@ async function waitForScrollToSettle(
     );
 }
 
+/**
+ * Wait until the highlighted lines are centered in the visible code box,
+ * i.e. until reveal.js's highlight-centering animation has reached its target.
+ *
+ * `waitForScrollToSettle` alone is not enough (#151): the animation advances
+ * by a fixed number of frames (50) along an ease-in-out-quart curve, so
+ * `scrollTop` does not move at all during the first ~4 frames. Under load
+ * (Firefox with several workers) a frame can take 250 ms or more: three
+ * identical reads 50 ms apart then describe the position BEFORE the
+ * animation started, and the test measured a few hundred px too early.
+ *
+ * Never throws: when the centering is never reached, the measurement that
+ * follows fails with the real numbers, which is more useful than a timeout.
+ */
+async function waitForHighlightCentered(
+    page: Page,
+    slideId: string
+): Promise<void> {
+    await page
+        .waitForFunction(
+            (id) => {
+                const section = document.getElementById(id);
+                const code =
+                    section?.querySelector<HTMLElement>(
+                        'code[data-line-numbers].current-fragment'
+                    ) ??
+                    section?.querySelector<HTMLElement>(
+                        'code[data-line-numbers]:not(.fragment)'
+                    );
+                const lines =
+                    code?.querySelectorAll<HTMLElement>('.highlight-line');
+                if (!code || !lines || lines.length === 0) return false;
+
+                const first = lines[0].getBoundingClientRect();
+                const last = lines[lines.length - 1].getBoundingClientRect();
+                const codeRect = code.getBoundingClientRect();
+                const highlightCenter = (first.top + last.bottom) / 2;
+                const codeCenter = (codeRect.top + codeRect.bottom) / 2;
+                const lineHeight = parseFloat(
+                    getComputedStyle(code).lineHeight
+                );
+                return Math.abs(highlightCenter - codeCenter) <= lineHeight;
+            },
+            slideId,
+            // The animation is frame-based: allow for a very slow machine.
+            { polling: 'raf', timeout: 25_000 }
+        )
+        .catch(() => undefined);
+}
+
 async function measureActiveHighlightedCodeBlock(
     page: Page,
     slideId: string
@@ -240,6 +290,9 @@ test.describe('big-code highlight centering (issue #88 reproduction)', () => {
         test(`highlighted lines stay centered within the slide at ${viewport.name}`, async ({
             page,
         }) => {
+            // The centering animation is frame-based (#151): on a loaded
+            // machine two steps can take well over the default 30 s.
+            test.setTimeout(90_000);
             await page.setViewportSize({
                 width: viewport.width,
                 height: viewport.height,
@@ -250,6 +303,12 @@ test.describe('big-code highlight centering (issue #88 reproduction)', () => {
             for (let step = 0; step < HIGHLIGHT_STEP_COUNT; step += 1) {
                 if (step > 0) {
                     await advanceHighlight(page);
+                }
+
+                const isBoundaryStep =
+                    step === 0 || step === HIGHLIGHT_STEP_COUNT - 1;
+                if (!isBoundaryStep) {
+                    await waitForHighlightCentered(page, BIG_CODE_SLIDE_ID);
                 }
 
                 const measurement = await measureActiveHighlightedCodeBlock(
@@ -274,8 +333,6 @@ test.describe('big-code highlight centering (issue #88 reproduction)', () => {
                 // 3. Away from the scroll boundaries (first and last step),
                 // the highlighted lines are centered in the visible code box,
                 // within one line height.
-                const isBoundaryStep =
-                    step === 0 || step === HIGHLIGHT_STEP_COUNT - 1;
                 if (!isBoundaryStep) {
                     expect(measurement.highlightCenter).not.toBeNull();
                     expect(
