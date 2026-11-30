@@ -72,6 +72,7 @@ Internal/maintainer tool, no public API or CLI compatibility promise. Engine (`s
 
 - `src/marked/*.contract.ts`: the real markdown pipeline (no mock) on the corpus `src/marked/__fixtures__/corpus/*.md`, snapshots in `src/marked/__snapshots__/corpus/*.html`.
 - `tests/contract/dist.contract.ts`: the built `dist/` (file names, normalized CSS, `:root` custom properties, public `.d.ts`, `publint`, `attw`), snapshots in `tests/contract/__snapshots__/`. It also guards the TalkControl values of the `--r-*` custom properties.
+- `tests/contract/dist-references.contract.ts`: every relative reference inside `dist/` (trailing `sourceMappingURL` of scripts, `url()` and `@import` of stylesheets) resolves to a shipped file. Known gaps are listed in `KNOWN_ISSUES` and can only shrink.
 
 A missing snapshot is written locally but fails in CI (`CI=true`). Every snapshot diff must be explained in the PR that introduces it.
 
