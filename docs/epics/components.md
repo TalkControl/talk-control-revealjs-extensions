@@ -10,7 +10,7 @@ Components that make decks more beautiful, written in Markdown, and a research t
 | ----- | ----------------------------------------------------------------------------- | --------- | ------------ | ----------------------------------------------------------------------------------- |
 | #136  | Cards: `tc-cards`, `tc-cards-3`, `tc-steps`, `tc-card-highlight`, `tc-band`   | todo      |              | after the shared palette of the Mermaid epic; split into child issues when starting |
 | #172  | Research: needs, state of the art and recommendations for new components      | todo      |              | no code before the maintainer validates the ranking                                 |
-| #178  | Mock-up pages in the repository (cards, Mermaid theming), visible in the demo | in review |              | merge, then set to `done`                                                           |
+| #178  | Mock-up pages in the repository (cards, Mermaid theming), visible in the demo | in review | #179         | merge, then set to `done`                                                           |
 
 Child issues planned for #136, one pull request each: the cards and their variables, the image in the card header, compatibility with fragments.
 
