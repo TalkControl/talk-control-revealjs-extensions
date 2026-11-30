@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Style des cartes TalkControl</title>
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" />
+
+        <style>
+            /* Layout: a review bench. Wireframes first, then three live slides, then the knobs that restyle all of them. */
+            :root {
+                --bg: #f5f6f7;
+                --panel: #ffffff;
+                --fg: #1d2127;
+                --muted: #5d6671;
+                --line: #d9dde2;
+                --accent: #0a7d5c;
+                --wire: #c7ced6;
+                --wire-fill: #eceff2;
+                --font-body: 'Inter', system-ui, sans-serif;
+                --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root:not([data-theme='light']) {
+                    --bg: #14181c;
+                    --panel: #1c2127;
+                    --fg: #e8ebee;
+                    --muted: #9aa4af;
+                    --line: #313a43;
+                    --accent: #3fc79b;
+                    --wire: #46515c;
+                    --wire-fill: #232a31;
+                    color-scheme: dark;
+                }
+            }
+            :root[data-theme='dark'] {
+                --bg: #14181c;
+                --panel: #1c2127;
+                --fg: #e8ebee;
+                --muted: #9aa4af;
+                --line: #313a43;
+                --accent: #3fc79b;
+                --wire: #46515c;
+                --wire-fill: #232a31;
+                color-scheme: dark;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                background: var(--bg);
+                color: var(--fg);
+                font-family: var(--font-body);
+                line-height: 1.5;
+                padding-left: max(16px, env(safe-area-inset-left, 0px));
+                padding-right: max(16px, env(safe-area-inset-right, 0px));
+            }
+            .wrap {
+                max-width: 1120px;
+                margin: 0 auto;
+                padding-block: 28px 56px;
+                display: grid;
+                gap: 28px;
+            }
+            h1,
+            h2,
+            h3 {
+                font-family: var(--font-head);
+                text-wrap: balance;
+                margin: 0;
+            }
+            h1 {
+                font-size: clamp(1.6rem, 3vw, 2.2rem);
+            }
+            h2 {
+                font-size: 1.25rem;
+            }
+            h3 {
+                font-size: 1rem;
+            }
+            p {
+                margin: 0;
+                max-width: 68ch;
+            }
+            .lede {
+                color: var(--muted);
+                margin-top: 8px;
+            }
+            .eyebrow {
+                font-size: 0.75rem;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--muted);
+                font-weight: 600;
+            }
+            section.block {
+                display: grid;
+                gap: 14px;
+            }
+
+            /* Wireframes */
+            .wires {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+                gap: 14px;
+            }
+            .wire {
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 14px;
+                display: grid;
+                gap: 10px;
+                align-content: start;
+                min-width: 0;
+            }
+            .wire .frame {
+                aspect-ratio: 16/9;
+                border: 2px solid var(--wire);
+                border-radius: 6px;
+                padding: 8% 7%;
+                display: grid;
+                gap: 6%;
+                align-content: start;
+                background: var(--bg);
+            }
+            .wire .title-bar {
+                height: 7%;
+                min-height: 6px;
+                width: 55%;
+                background: var(--wire);
+                border-radius: 3px;
+            }
+            .wire .cells {
+                display: grid;
+                gap: 5%;
+            }
+            .wire .cell {
+                background: var(--wire-fill);
+                border: 2px solid var(--wire);
+                border-radius: 5px;
+                min-height: 22px;
+                position: relative;
+            }
+            .wire .cell::before {
+                content: '';
+                position: absolute;
+                left: 10%;
+                top: 18%;
+                width: 45%;
+                height: 12%;
+                background: var(--wire);
+                border-radius: 2px;
+            }
+            .wire .cell::after {
+                content: '';
+                position: absolute;
+                left: 10%;
+                top: 42%;
+                width: 70%;
+                height: 8%;
+                background: var(--wire);
+                opacity: 0.6;
+                border-radius: 2px;
+                box-shadow: 0 9px 0 var(--wire);
+            }
+            .wire .arrow {
+                align-self: center;
+                justify-self: center;
+                color: var(--wire);
+                font-size: 14px;
+                line-height: 1;
+            }
+            .wire.two .cells {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .wire.three .cells {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .wire.steps .cells {
+                grid-template-columns: 1fr auto 1fr auto 1fr;
+                align-items: stretch;
+            }
+            .wire p {
+                font-size: 0.85rem;
+                color: var(--muted);
+            }
+            .wire code,
+            .knobs code,
+            .note code {
+                font-size: 0.85em;
+                background: var(--wire-fill);
+                padding: 1px 5px;
+                border-radius: 4px;
+            }
+            .when {
+                font-size: 0.85rem;
+            }
+
+            /* Controls */
+            .knobs {
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 16px;
+                display: grid;
+                gap: 14px;
+                grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+                align-items: end;
+                position: sticky;
+                top: env(safe-area-inset-top, 0px);
+                z-index: 5;
+            }
+            .knobs label {
+                display: grid;
+                gap: 4px;
+                font-size: 0.8rem;
+                color: var(--muted);
+                font-weight: 500;
+                min-width: 0;
+            }
+            .knobs output {
+                color: var(--fg);
+                font-variant-numeric: tabular-nums;
+            }
+            .knobs input[type='range'] {
+                width: 100%;
+                accent-color: var(--accent);
+            }
+            .knobs select {
+                font: inherit;
+                padding: 6px 8px;
+                border-radius: 6px;
+                border: 1px solid var(--line);
+                background: var(--bg);
+                color: var(--fg);
+            }
+            .knobs .check {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                color: var(--fg);
+            }
+            .seg {
+                display: flex;
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                overflow: hidden;
+            }
+            .seg button {
+                flex: 1;
+                font: inherit;
+                font-size: 0.8rem;
+                padding: 7px 8px;
+                border: 0;
+                background: var(--bg);
+                color: var(--fg);
+                cursor: pointer;
+                border-right: 1px solid var(--line);
+            }
+            .seg button:last-child {
+                border-right: 0;
+            }
+            .seg button[aria-pressed='true'] {
+                background: var(--accent);
+                color: #fff;
+            }
+            button:focus-visible,
+            select:focus-visible,
+            input:focus-visible {
+                outline: 2px solid var(--accent);
+                outline-offset: 2px;
+            }
+
+            /* Slide mock: sized in container units so it scales like a reveal.js slide (1em = 42px at 1920) */
+            .boards {
+                display: grid;
+                gap: 22px;
+            }
+            .board {
+                display: grid;
+                gap: 8px;
+            }
+            .slide {
+                container-type: inline-size;
+                aspect-ratio: 16/9;
+                background: var(--slide-bg);
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                overflow: hidden;
+            }
+            .deck {
+                font-size: 2.1cqw;
+                color: var(--slide-text);
+                padding: 4cqw 5cqw;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 0.4em;
+                font-family: var(--font-body);
+            }
+            .deck .kicker {
+                font-size: 0.55em;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                font-weight: 700;
+                color: var(--tc-cards-accent);
+                margin: 0;
+            }
+            .deck h4 {
+                font-family: var(--font-head);
+                font-size: 1.5em;
+                line-height: 1.15;
+                margin: 0;
+                color: var(--slide-text);
+                max-width: none;
+            }
+            .deck p {
+                max-width: none;
+            }
+
+            /* The proposed component. Every value below is a custom property. */
+            .deck {
+                --tc-cards-gap: 0.6em;
+            }
+            .tc-cards {
+                list-style: none;
+                margin: 0.4em 0 0;
+                padding: 0;
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: var(--tc-cards-gap);
+                counter-reset: tc-card;
+            }
+            .tc-cards.tc-cards-3 {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+            .tc-cards > li {
+                position: relative;
+                margin: 0;
+                padding: 0.7em 0.9em 0.75em;
+                border-radius: var(--tc-cards-radius);
+                background: var(--tc-cards-bg);
+                color: var(--tc-cards-text);
+                border: var(--tc-cards-border-width)
+                    var(--tc-cards-border-style) var(--tc-cards-border-color);
+                font-size: 0.82em;
+                line-height: 1.35;
+                counter-increment: tc-card;
+                text-align: left;
+            }
+            .tc-cards > li > strong:first-child {
+                display: block;
+                margin-bottom: 0.2em;
+                color: var(--tc-cards-ink);
+                font-size: 1.1em;
+            }
+            .balance .tc-cards > li > strong:first-child {
+                text-wrap: balance;
+            }
+            ol.tc-cards > li {
+                padding-left: 2.6em;
+            }
+            ol.tc-cards > li::before {
+                content: counter(tc-card);
+                position: absolute;
+                left: 0.6em;
+                top: 0.5em;
+                width: 1.5em;
+                height: 1.5em;
+                line-height: 1.5em;
+                border-radius: 50%;
+                text-align: center;
+                background: var(--tc-cards-accent);
+                color: var(--tc-cards-badge-text);
+                font-weight: 700;
+            }
+            .tc-cards > li q {
+                display: block;
+                margin: 0.35em 0 0;
+                padding: 0.3em 0.6em;
+                background: var(--tc-cards-quote-bg);
+                color: var(--tc-cards-ink);
+                border-radius: calc(var(--tc-cards-radius) * 0.6);
+                quotes: none;
+                font-size: 0.95em;
+            }
+            .tc-cards > li.hl {
+                border-color: var(--tc-cards-accent);
+                border-style: solid;
+            }
+            .tc-cards.tc-steps {
+                grid-template-columns: none;
+                grid-auto-flow: column;
+                grid-auto-columns: minmax(0, 1fr);
+                gap: 1.4em;
+            }
+            .tc-cards.tc-steps > li + li::after {
+                content: '➜';
+                position: absolute;
+                left: -1.25em;
+                top: 42%;
+                color: var(--tc-cards-accent);
+                font-size: 1.3em;
+            }
+            .tc-band {
+                margin: 0.8em 0 0;
+                padding: 0.6em 0.9em;
+                border-radius: var(--tc-cards-radius);
+                background: var(--tc-cards-ink);
+                color: var(--tc-cards-band-text);
+                font-size: 0.82em;
+                text-align: left;
+            }
+            .tc-band strong {
+                color: var(--tc-cards-band-strong);
+            }
+            .caption {
+                font-size: 0.85rem;
+                color: var(--muted);
+                display: flex;
+                justify-content: space-between;
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+            .note {
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 14px 16px;
+                display: grid;
+                gap: 8px;
+            }
+            .note li {
+                margin-left: 18px;
+            }
+            @media (max-width: 560px) {
+                .knobs {
+                    position: static;
+                }
+            }
+            .eyebrow a {
+                color: inherit;
+            }
+            .eyebrow a:hover {
+                color: var(--accent);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="wrap" id="bench">
+            <header>
+                <div class="eyebrow">
+                    <a href="./">Maquettes</a> · TalkControl · issue #136
+                </div>
+                <h1>Cartes : 2 par ligne, 3 par ligne ou étapes</h1>
+                <p class="lede">
+                    Trois mises en page, un seul composant. Les cartes
+                    ci-dessous sont le prototype de l'issue, branché sur des
+                    variables de thème. Les réglages du haut les modifient
+                    toutes en même temps.
+                </p>
+            </header>
+
+            <section class="block" aria-labelledby="w">
+                <h2 id="w">1. Les trois mises en page en fil de fer</h2>
+                <div class="wires">
+                    <article class="wire two">
+                        <h3><code>tc-cards</code> · 2 par ligne</h3>
+                        <div class="frame">
+                            <div class="title-bar"></div>
+                            <div class="cells">
+                                <div class="cell"></div>
+                                <div class="cell"></div>
+                                <div class="cell"></div>
+                                <div class="cell"></div>
+                            </div>
+                        </div>
+                        <p class="when">
+                            <strong>Quand :</strong> 2 à 4 éléments avec un
+                            titre, un texte et un exemple. La plus lisible de
+                            loin.
+                        </p>
+                    </article>
+                    <article class="wire three">
+                        <h3><code>tc-cards tc-cards-3</code> · 3 par ligne</h3>
+                        <div class="frame">
+                            <div class="title-bar"></div>
+                            <div class="cells">
+                                <div class="cell"></div>
+                                <div class="cell"></div>
+                                <div class="cell"></div>
+                                <div class="cell"></div>
+                                <div class="cell"></div>
+                                <div class="cell"></div>
+                            </div>
+                        </div>
+                        <p class="when">
+                            <strong>Quand :</strong> 5 à 6 éléments courts (un
+                            mot-clé et une phrase). Une grille qui passe à la
+                            ligne, sans ordre imposé.
+                        </p>
+                    </article>
+                    <article class="wire steps">
+                        <h3><code>tc-cards tc-steps</code> · une ligne</h3>
+                        <div class="frame">
+                            <div class="title-bar"></div>
+                            <div class="cells">
+                                <div class="cell"></div>
+                                <span class="arrow">➜</span>
+                                <div class="cell"></div>
+                                <span class="arrow">➜</span>
+                                <div class="cell"></div>
+                            </div>
+                        </div>
+                        <p class="when">
+                            <strong>Quand :</strong> 3 ou 4 étapes d'un
+                            processus. Toujours une seule ligne, avec une flèche
+                            entre les cartes.
+                        </p>
+                    </article>
+                </div>
+                <p class="lede">
+                    La confusion vient du nom : <code>tc-cards-3</code> sert à
+                    <em>ranger</em> six idées indépendantes,
+                    <code>tc-steps</code> sert à <em>enchaîner</em> trois
+                    étapes. Si les deux vous semblent redondants, on peut garder
+                    <code>tc-steps</code> et supprimer <code>tc-cards-3</code>.
+                </p>
+            </section>
+
+            <section class="block" aria-labelledby="k">
+                <h2 id="k">2. Régler le style</h2>
+                <div
+                    class="knobs"
+                    role="group"
+                    aria-label="Réglages du style des cartes">
+                    <label
+                        >Thème de la maquette
+                        <span
+                            class="seg"
+                            role="group"
+                            aria-label="Thème de la maquette">
+                            <button
+                                type="button"
+                                data-theme-pick="light"
+                                aria-pressed="true">
+                                Clair
+                            </button>
+                            <button
+                                type="button"
+                                data-theme-pick="blue"
+                                aria-pressed="false">
+                                Bleu
+                            </button>
+                            <button
+                                type="button"
+                                data-theme-pick="dark"
+                                aria-pressed="false">
+                                Sombre
+                            </button>
+                        </span>
+                    </label>
+                    <label for="radius"
+                        >Rayon des coins <output id="radius-o">14 px</output
+                        ><input
+                            id="radius"
+                            type="range"
+                            min="0"
+                            max="28"
+                            value="14"
+                    /></label>
+                    <label for="bw"
+                        >Épaisseur de bordure <output id="bw-o">3 px</output
+                        ><input id="bw" type="range" min="0" max="6" value="3"
+                    /></label>
+                    <label for="bs"
+                        >Style de bordure
+                        <select id="bs">
+                            <option>solid</option>
+                            <option>dashed</option>
+                            <option>dotted</option>
+                        </select>
+                    </label>
+                    <label for="tint"
+                        >Teinte du fond <output id="tint-o">8 %</output
+                        ><input
+                            id="tint"
+                            type="range"
+                            min="0"
+                            max="30"
+                            value="8"
+                    /></label>
+                    <label class="check" for="allb"
+                        ><input id="allb" type="checkbox" /> Bordure sur toutes
+                        les cartes</label
+                    >
+                    <label class="check" for="bal"
+                        ><input id="bal" type="checkbox" />
+                        <code>text-wrap: balance</code> sur les titres</label
+                    >
+                </div>
+            </section>
+
+            <section class="block" aria-labelledby="s">
+                <h2 id="s">3. Trois diapos réelles</h2>
+                <div class="boards" id="boards">
+                    <div class="board">
+                        <div class="slide">
+                            <div class="deck">
+                                <p class="kicker">Prompting · Affiner</p>
+                                <h4>
+                                    Une réponse décevante se corrige en quatre
+                                    réflexes
+                                </h4>
+                                <ol class="tc-cards">
+                                    <li>
+                                        <strong
+                                            >Dites ce que vous ne voulez
+                                            pas</strong
+                                        ><q
+                                            >« Sans jargon, cinq critères au
+                                            plus. »</q
+                                        >
+                                    </li>
+                                    <li class="hl">
+                                        <strong>Montrez un exemple</strong
+                                        ><q
+                                            >« Voici un critère écrit dans notre
+                                            style : … »</q
+                                        >
+                                    </li>
+                                    <li>
+                                        <strong
+                                            >Laissez l'IA vous
+                                            interroger</strong
+                                        ><q
+                                            >« Avant de rédiger, pose-moi tes
+                                            questions. »</q
+                                        >
+                                    </li>
+                                    <li>
+                                        <strong
+                                            >Corrigez un point à la fois</strong
+                                        ><q
+                                            >« Garde le reste, raccourcis le
+                                            critère 3. »</q
+                                        >
+                                    </li>
+                                </ol>
+                                <p class="tc-band">
+                                    <strong>À retenir :</strong> les techniques
+                                    construisent le prompt, ces réflexes le
+                                    corrigent.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="caption">
+                            <span
+                                ><code>ol.tc-cards</code> avec un
+                                <code>.tc-card-highlight</code> sur la carte 2
+                                et un <code>.tc-band</code></span
+                            ><span>2 par ligne</span>
+                        </div>
+                    </div>
+
+                    <div class="board">
+                        <div class="slide">
+                            <div class="deck">
+                                <p class="kicker">Vocabulaire</p>
+                                <h4>
+                                    Six notions à connaître avant de commencer
+                                </h4>
+                                <ul class="tc-cards tc-cards-3">
+                                    <li>
+                                        <strong>Token</strong>Le morceau de
+                                        texte que le modèle lit.
+                                    </li>
+                                    <li>
+                                        <strong>Contexte</strong>Tout ce que le
+                                        modèle voit à un instant.
+                                    </li>
+                                    <li>
+                                        <strong>Température</strong>Le niveau de
+                                        variété des réponses.
+                                    </li>
+                                    <li>
+                                        <strong>Prompt système</strong>Les
+                                        consignes posées avant la conversation.
+                                    </li>
+                                    <li>
+                                        <strong>Hallucination</strong>Une
+                                        réponse plausible mais fausse.
+                                    </li>
+                                    <li>
+                                        <strong
+                                            >Que faire quand l'IA se trompe
+                                            ?</strong
+                                        >Reformuler, puis vérifier.
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="caption">
+                            <span
+                                ><code>ul.tc-cards.tc-cards-3</code> : le
+                                dernier titre est long, cochez
+                                <code>text-wrap: balance</code></span
+                            ><span>3 par ligne</span>
+                        </div>
+                    </div>
+
+                    <div class="board">
+                        <div class="slide">
+                            <div class="deck">
+                                <p class="kicker">Méthode</p>
+                                <h4>Trois étapes pour valider un prompt</h4>
+                                <ol class="tc-cards tc-steps">
+                                    <li>
+                                        <strong>Écrire</strong>Rôle, contexte,
+                                        format attendu.
+                                    </li>
+                                    <li class="hl">
+                                        <strong>Tester</strong>Trois essais,
+                                        même consigne.
+                                    </li>
+                                    <li>
+                                        <strong>Corriger</strong>Une
+                                        modification à la fois.
+                                    </li>
+                                </ol>
+                                <p class="tc-band">
+                                    <strong>À retenir :</strong> un prompt se
+                                    mesure sur plusieurs essais, jamais sur un
+                                    seul.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="caption">
+                            <span
+                                ><code>ol.tc-cards.tc-steps</code> avec flèches
+                                et mise en avant de l'étape 2</span
+                            ><span>une ligne</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="note" aria-labelledby="v">
+                <h2 id="v">Variables de thème proposées</h2>
+                <p>
+                    Chaque réglage ci-dessus correspond à une variable que le
+                    thème peut surcharger, sans tester
+                    <code>data-theme</code> dans le composant :
+                </p>
+                <ul>
+                    <li>
+                        <code>--tc-cards-accent</code>,
+                        <code>--tc-cards-badge-text</code> (le texte posé sur
+                        l'accent, ici 6,3:1 en encre sur le vert)
+                    </li>
+                    <li>
+                        <code>--tc-cards-bg</code>,
+                        <code>--tc-cards-text</code>,
+                        <code>--tc-cards-ink</code> (titres),
+                        <code>--tc-cards-quote-bg</code>
+                    </li>
+                    <li>
+                        <code>--tc-cards-border-width</code>,
+                        <code>--tc-cards-border-style</code>,
+                        <code>--tc-cards-border-color</code>,
+                        <code>--tc-cards-radius</code>,
+                        <code>--tc-cards-gap</code>
+                    </li>
+                    <li>
+                        <code>--tc-cards-band-*</code> pour le bandeau « À
+                        retenir »
+                    </li>
+                </ul>
+            </section>
+        </div>
+
+        <script>
+            const boards = document.getElementById('boards');
+            const themes = {
+                light: {
+                    accent: '#0ab580',
+                    ink: '#1d1d2a',
+                    badge: '#1d1d2a',
+                    slide: '#ffffff',
+                    text: '#2a2d34',
+                    base: '#ffffff',
+                    quote: '#ffffff',
+                    band: '#ffffff',
+                    strong: '#0ab580',
+                },
+                blue: {
+                    accent: '#1f5fd1',
+                    ink: '#14213d',
+                    badge: '#ffffff',
+                    slide: '#ffffff',
+                    text: '#2a2d34',
+                    base: '#ffffff',
+                    quote: '#ffffff',
+                    band: '#ffffff',
+                    strong: '#8fb4ff',
+                },
+                dark: {
+                    accent: '#3fc79b',
+                    ink: '#eef2f5',
+                    badge: '#10231c',
+                    slide: '#181b20',
+                    text: '#d7dce1',
+                    base: '#181b20',
+                    quote: '#12151a',
+                    band: '#10231c',
+                    strong: '#3fc79b',
+                },
+            };
+            let theme = 'light';
+            const el = (id) => document.getElementById(id);
+            function apply() {
+                const t = themes[theme];
+                const tint = el('tint').value;
+                const s = boards.style;
+                s.setProperty('--slide-bg', t.slide);
+                s.setProperty('--slide-text', t.text);
+                s.setProperty('--tc-cards-accent', t.accent);
+                s.setProperty(
+                    '--tc-cards-ink',
+                    theme === 'dark' ? t.ink : t.ink
+                );
+                s.setProperty('--tc-cards-text', t.text);
+                s.setProperty('--tc-cards-badge-text', t.badge);
+                s.setProperty(
+                    '--tc-cards-bg',
+                    `color-mix(in srgb, ${t.accent} ${tint}%, ${t.base})`
+                );
+                s.setProperty('--tc-cards-quote-bg', t.quote);
+                s.setProperty('--tc-cards-radius', el('radius').value + 'px');
+                s.setProperty('--tc-cards-border-width', el('bw').value + 'px');
+                s.setProperty('--tc-cards-border-style', el('bs').value);
+                s.setProperty(
+                    '--tc-cards-border-color',
+                    el('allb').checked ? t.accent : 'transparent'
+                );
+                s.setProperty('--tc-cards-band-text', t.band);
+                s.setProperty('--tc-cards-band-strong', t.strong);
+                boards.classList.toggle('balance', el('bal').checked);
+                el('radius-o').textContent = el('radius').value + ' px';
+                el('bw-o').textContent = el('bw').value + ' px';
+                el('tint-o').textContent = tint + ' %';
+            }
+            document
+                .querySelectorAll('.knobs input, .knobs select')
+                .forEach((c) => c.addEventListener('input', apply));
+            document.querySelectorAll('[data-theme-pick]').forEach((b) =>
+                b.addEventListener('click', () => {
+                    theme = b.dataset.themePick;
+                    document
+                        .querySelectorAll('[data-theme-pick]')
+                        .forEach((x) =>
+                            x.setAttribute('aria-pressed', String(x === b))
+                        );
+                    apply();
+                })
+            );
+            apply();
+        </script>
+    </body>
+</html>

@@ -26,9 +26,9 @@ Statuses: `todo`, `in progress`, `in review`, `waiting` (blocked by another issu
 
 | Epic                                        | Goal                                                                          | Issues                 | Next action              |
 | ------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------- | ------------------------ |
-| [Safety nets](./safety-nets.md)             | complete accessible demo, automatic checks so that manual checks stay minimal | #168, #169, #170, #174 | #168                     |
+| [Safety nets](./safety-nets.md)             | complete accessible demo, automatic checks so that manual checks stay minimal | #169, #170, #174, #177 | #169 (#168 is done)      |
 | [Mermaid](./mermaid.md)                     | diagrams in the colors and style of the deck, drawn step by step              | #162, #167             | after safety nets        |
-| [Components](./components.md)               | cards, and research on further components                                     | #136, #172             | after the shared palette |
+| [Components](./components.md)               | cards, and research on further components                                     | #136, #172, #178       | after the shared palette |
 | [Skills and agents](./skills-and-agents.md) | how-to skills shipped in the package, UX and UI agents for the team           | #141, #166             | after components         |
 
 ## Template of an epic file
