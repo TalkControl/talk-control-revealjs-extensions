@@ -6,11 +6,12 @@ Automatic checks and a complete, accessible demo, so that the manual part stays 
 
 ## Issues
 
-| Issue | What                                                                                                         | Status | Pull request | Next action                                                                           |
-| ----- | ------------------------------------------------------------------------------------------------------------ | ------ | ------------ | ------------------------------------------------------------------------------------- |
-| #168  | Transitions demo: every `--tc-transition-*` variable shown, accessible colors                                | todo   |              | first issue to work on                                                                |
-| #169  | Tests that would have caught #160: `dist/` references, dev-server log, and the `tc-mermaid` teardown message | todo   |              | create three child issues when starting: `dist/` test, teardown message, dev-log test |
-| #170  | Safety nets: a11y strict in CI, install of the packed package (ESM and UMD), Firefox and WebKit, `npm audit` | todo   |              | create one child issue per net when starting                                          |
+| Issue | What                                                                                                         | Status | Pull request | Next action                                                                                      |
+| ----- | ------------------------------------------------------------------------------------------------------------ | ------ | ------------ | ------------------------------------------------------------------------------------------------ |
+| #168  | Transitions demo: every `--tc-transition-*` variable shown, accessible colors                                | todo   |              | first issue to work on                                                                           |
+| #169  | Tests that would have caught #160: `dist/` references, dev-server log, and the `tc-mermaid` teardown message | todo   |              | create three child issues when starting: `dist/` test, teardown message, dev-log test            |
+| #170  | Safety nets: a11y strict in CI, install of the packed package (ESM and UMD), Firefox and WebKit, `npm audit` | todo   |              | create one child issue per net when starting                                                     |
+| #174  | Flaky Firefox test `a11y-tree-shortcuts`: axe analysis exceeds 30 s under load                               | todo   |              | measure `analyze`, narrow its scope; criterion: 50 runs in a row on Firefox with several workers |
 
 ## Decisions
 
