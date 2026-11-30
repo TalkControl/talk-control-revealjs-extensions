@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Maquettes TalkControl</title>
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" />
+
+        <style>
+            :root {
+                --bg: #f5f6f7;
+                --panel: #fff;
+                --fg: #1d2127;
+                --muted: #5d6671;
+                --line: #d9dde2;
+                --accent: #0a7d5c;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --bg: #14181c;
+                    --panel: #1c2127;
+                    --fg: #e8ebee;
+                    --muted: #9aa4af;
+                    --line: #313a43;
+                    --accent: #3fc79b;
+                    color-scheme: dark;
+                }
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                background: var(--bg);
+                color: var(--fg);
+                font-family: 'Inter', system-ui, sans-serif;
+                line-height: 1.55;
+                margin: 0;
+                padding: 28px max(16px, env(safe-area-inset-left, 0px));
+            }
+            main {
+                max-width: 760px;
+                margin: 0 auto;
+                display: grid;
+                gap: 18px;
+            }
+            h1 {
+                font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+                font-size: clamp(1.6rem, 3vw, 2.1rem);
+                margin: 0;
+            }
+            p {
+                margin: 0;
+                max-width: 64ch;
+                color: var(--muted);
+            }
+            ul {
+                list-style: none;
+                margin: 0;
+                padding: 0;
+                display: grid;
+                gap: 12px;
+            }
+            li {
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 14px 16px;
+                display: grid;
+                gap: 4px;
+            }
+            a {
+                color: var(--accent);
+                font-weight: 600;
+            }
+            .note {
+                font-size: 0.9rem;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <header>
+                <p class="note"><a href="../">← La démo</a></p>
+                <h1>Maquettes</h1>
+                <p>
+                    Pages qui ont servi à décider sur pièces. Ce sont des
+                    <strong>maquettes</strong>, pas du code livré : rien de ce
+                    dossier n'est dans le paquet npm.
+                </p>
+            </header>
+            <ul>
+                <li>
+                    <a href="cards.html"
+                        >Cartes : <code>tc-cards</code>,
+                        <code>tc-cards-3</code>, <code>tc-steps</code></a
+                    >
+                    <p>
+                        Les trois mises en page et le style réglable en direct
+                        (rayon, bordure, teinte, thème de la maquette). Issue
+                        #136.
+                    </p>
+                </li>
+                <li>
+                    <a href="mermaid-theming.html"
+                        >Diagrammes Mermaid aux couleurs du deck</a
+                    >
+                    <p>
+                        Le même diagramme rendu aujourd'hui, avec les couleurs
+                        du deck, puis avec la finition CSS, sur trois thèmes de
+                        maquette. Issue #162.
+                    </p>
+                </li>
+            </ul>
+        </main>
+    </body>
+</html>

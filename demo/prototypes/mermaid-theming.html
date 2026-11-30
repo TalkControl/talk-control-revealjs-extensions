@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Thème des diagrammes Mermaid</title>
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" />
+
+        <style>
+            /* Layout: a comparison bench. Same two diagrams rendered three ways, on three deck palettes. */
+            :root {
+                --bg: #f5f6f7;
+                --panel: #ffffff;
+                --fg: #1d2127;
+                --muted: #5d6671;
+                --line: #d9dde2;
+                --accent: #0a7d5c;
+                --code-bg: #eceff2;
+                --mark: #fff3c4;
+                --font-body: 'Inter', system-ui, sans-serif;
+                --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root:not([data-theme='light']) {
+                    --bg: #14181c;
+                    --panel: #1c2127;
+                    --fg: #e8ebee;
+                    --muted: #9aa4af;
+                    --line: #313a43;
+                    --accent: #3fc79b;
+                    --code-bg: #262d34;
+                    --mark: #4a4220;
+                    color-scheme: dark;
+                }
+            }
+            :root[data-theme='dark'] {
+                --bg: #14181c;
+                --panel: #1c2127;
+                --fg: #e8ebee;
+                --muted: #9aa4af;
+                --line: #313a43;
+                --accent: #3fc79b;
+                --code-bg: #262d34;
+                --mark: #4a4220;
+                color-scheme: dark;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                background: var(--bg);
+                color: var(--fg);
+                font-family: var(--font-body);
+                line-height: 1.5;
+                padding-left: max(16px, env(safe-area-inset-left, 0px));
+                padding-right: max(16px, env(safe-area-inset-right, 0px));
+            }
+            .wrap {
+                max-width: 1180px;
+                margin: 0 auto;
+                padding-block: 28px 56px;
+                display: grid;
+                gap: 28px;
+            }
+            h1,
+            h2,
+            h3 {
+                font-family: var(--font-head);
+                text-wrap: balance;
+                margin: 0;
+            }
+            h1 {
+                font-size: clamp(1.6rem, 3vw, 2.2rem);
+            }
+            h2 {
+                font-size: 1.25rem;
+            }
+            h3 {
+                font-size: 1rem;
+            }
+            p {
+                margin: 0;
+                max-width: 70ch;
+            }
+            .lede {
+                color: var(--muted);
+                margin-top: 8px;
+            }
+            .eyebrow {
+                font-size: 0.75rem;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--muted);
+                font-weight: 600;
+            }
+            code {
+                font-size: 0.85em;
+                background: var(--code-bg);
+                padding: 1px 5px;
+                border-radius: 4px;
+            }
+            pre {
+                margin: 0;
+                background: var(--code-bg);
+                padding: 10px 12px;
+                border-radius: 8px;
+                font-size: 0.78rem;
+                overflow-x: auto;
+                max-width: 100%;
+            }
+            section.block {
+                display: grid;
+                gap: 14px;
+            }
+            button:focus-visible {
+                outline: 2px solid var(--accent);
+                outline-offset: 2px;
+            }
+
+            /* Where each idea acts */
+            .pipe {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+                gap: 10px;
+                counter-reset: step;
+            }
+            .pipe > div {
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 12px 14px;
+                display: grid;
+                gap: 6px;
+                align-content: start;
+                position: relative;
+                min-width: 0;
+            }
+            .pipe .tag {
+                font-size: 0.72rem;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                color: var(--muted);
+            }
+            .pipe .on {
+                border-color: var(--accent);
+                box-shadow: inset 0 0 0 1px var(--accent);
+            }
+            .pipe .on .tag {
+                color: var(--accent);
+            }
+            .pipe small {
+                color: var(--muted);
+                font-size: 0.82rem;
+            }
+
+            /* Bench */
+            .bar {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 12px;
+                align-items: center;
+                position: sticky;
+                top: env(safe-area-inset-top, 0px);
+                z-index: 5;
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 10px 14px;
+            }
+            .bar span {
+                font-size: 0.8rem;
+                color: var(--muted);
+                font-weight: 500;
+            }
+            .seg {
+                display: flex;
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                overflow: hidden;
+            }
+            .seg button {
+                font: inherit;
+                font-size: 0.82rem;
+                padding: 7px 12px;
+                border: 0;
+                background: var(--bg);
+                color: var(--fg);
+                cursor: pointer;
+                border-right: 1px solid var(--line);
+            }
+            .seg button:last-child {
+                border-right: 0;
+            }
+            .seg button[aria-pressed='true'] {
+                background: var(--accent);
+                color: #fff;
+            }
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 12px;
+            }
+            .col-h {
+                display: grid;
+                gap: 4px;
+                align-content: start;
+            }
+            .col-h p {
+                font-size: 0.82rem;
+                color: var(--muted);
+            }
+            .cell {
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 12px;
+                display: grid;
+                place-items: center;
+                min-height: 170px;
+                overflow: hidden;
+                background: var(--slide);
+            }
+            .cell svg {
+                max-width: 100%;
+                height: auto;
+            }
+            .cell .err {
+                color: #b3261e;
+                font-size: 0.8rem;
+            }
+            @media (max-width: 860px) {
+                .grid {
+                    grid-template-columns: 1fr;
+                }
+                .col-h {
+                    margin-top: 8px;
+                }
+            }
+
+            /* Piste 2: a stylesheet applied to the rendered SVG. Shapes and strokes only, no colors. */
+            .finish svg .node rect,
+            .finish svg .node polygon,
+            .finish svg .node circle,
+            .finish svg .actor {
+                rx: 12px;
+                ry: 12px;
+                stroke-width: 2.4px;
+                filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.18));
+            }
+            .finish svg .node polygon {
+                rx: 0;
+                filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.18));
+            }
+            .finish svg .flowchart-link,
+            .finish svg .messageLine0,
+            .finish svg .messageLine1 {
+                stroke-width: 2.6px;
+            }
+            .finish svg .edgeLabel,
+            .finish svg .labelBox {
+                border-radius: 6px;
+            }
+            .finish svg .nodeLabel,
+            .finish svg .messageText,
+            .finish svg text.actor {
+                font-weight: 600;
+            }
+
+            table {
+                border-collapse: collapse;
+                width: 100%;
+                font-size: 0.85rem;
+            }
+            th,
+            td {
+                text-align: left;
+                padding: 7px 10px;
+                border-bottom: 1px solid var(--line);
+                vertical-align: top;
+            }
+            th {
+                font-weight: 600;
+                color: var(--muted);
+            }
+            .tablewrap {
+                overflow-x: auto;
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+            }
+            .q {
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 14px 16px;
+                display: grid;
+                gap: 8px;
+            }
+            .q li {
+                margin-left: 18px;
+            }
+            .eyebrow a {
+                color: inherit;
+            }
+            .eyebrow a:hover {
+                color: var(--accent);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="wrap">
+            <header>
+                <div class="eyebrow">
+                    <a href="./">Maquettes</a> · TalkControl · issue #162
+                </div>
+                <h1>Les diagrammes aux couleurs du deck : deux pistes</h1>
+                <p class="lede">
+                    Les mêmes deux diagrammes, dessinés pour de vrai par Mermaid
+                    12.3, de trois façons. Changez le thème du deck pour voir
+                    comment chaque piste suit (ou non) ses couleurs.
+                </p>
+            </header>
+
+            <section class="block" aria-labelledby="p">
+                <h2 id="p">Où chaque piste agit</h2>
+                <div class="pipe">
+                    <div>
+                        <span class="tag">1 · Source</span
+                        ><strong>Le bloc <code>mermaid</code></strong
+                        ><small
+                            >Ce que l'auteur écrit : nœuds, liens. Ne change
+                            pas.</small
+                        >
+                    </div>
+                    <div class="on">
+                        <span class="tag">Piste 1 · couleurs</span
+                        ><strong><code>themeVariables</code></strong
+                        ><small
+                            >On donne à Mermaid la palette du deck, avant qu'il
+                            dessine. Il en déduit toutes les teintes.</small
+                        >
+                    </div>
+                    <div>
+                        <span class="tag">3 · Mermaid dessine</span
+                        ><strong>Le SVG</strong
+                        ><small
+                            >Nœuds, flèches et textes, avec les couleurs
+                            reçues.</small
+                        >
+                    </div>
+                    <div class="on">
+                        <span class="tag">Piste 2 · finition</span
+                        ><strong>Une feuille de style</strong
+                        ><small
+                            >Du CSS du thème, appliqué au SVG déjà dessiné :
+                            coins, ombres, épaisseur des traits.</small
+                        >
+                    </div>
+                </div>
+            </section>
+
+            <section class="block" aria-labelledby="b">
+                <h2 id="b">Le même diagramme, trois rendus</h2>
+                <div class="bar" role="group" aria-label="Thème du deck">
+                    <span>Thème du deck</span>
+                    <div class="seg">
+                        <button
+                            type="button"
+                            data-pick="light"
+                            aria-pressed="true">
+                            Clair (vert)
+                        </button>
+                        <button
+                            type="button"
+                            data-pick="blue"
+                            aria-pressed="false">
+                            Bleu
+                        </button>
+                        <button
+                            type="button"
+                            data-pick="dark"
+                            aria-pressed="false">
+                            Sombre
+                        </button>
+                    </div>
+                </div>
+                <div class="grid">
+                    <div class="col-h">
+                        <h3>A · Aujourd'hui</h3>
+                        <p>
+                            Thème Mermaid <code>default</code>, ou
+                            <code>dark</code> si le deck est sombre. Les
+                            couleurs sont celles de Mermaid.
+                        </p>
+                    </div>
+                    <div class="col-h">
+                        <h3>B · Piste 1</h3>
+                        <p>
+                            Thème <code>base</code> avec les couleurs du deck.
+                            Rien d'autre ne change.
+                        </p>
+                    </div>
+                    <div class="col-h">
+                        <h3>C · Pistes 1 et 2</h3>
+                        <p>
+                            Idem, plus la finition en CSS : coins arrondis,
+                            ombres, traits plus épais.
+                        </p>
+                    </div>
+                </div>
+                <div class="grid" id="row-flow"></div>
+                <div class="grid" id="row-seq"></div>
+            </section>
+
+            <section class="block" aria-labelledby="t">
+                <h2 id="t">Ce que la piste 1 lirait dans le deck</h2>
+                <div class="tablewrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Variable du deck</th>
+                                <th>Variable Mermaid</th>
+                                <th>Sert à</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <code>--r-main-color</code> / texte du deck
+                                </td>
+                                <td>
+                                    <code>primaryTextColor</code>,
+                                    <code>textColor</code>
+                                </td>
+                                <td>Texte des nœuds et des légendes</td>
+                            </tr>
+                            <tr>
+                                <td>couleur d'accent du thème</td>
+                                <td>
+                                    <code>primaryBorderColor</code>,
+                                    <code>lineColor</code>
+                                </td>
+                                <td>Bordures des nœuds, flèches</td>
+                            </tr>
+                            <tr>
+                                <td>accent éclairci (mélange avec le fond)</td>
+                                <td><code>primaryColor</code></td>
+                                <td>Remplissage des nœuds</td>
+                            </tr>
+                            <tr>
+                                <td><code>--r-background-color</code></td>
+                                <td><code>background</code></td>
+                                <td>Fond du diagramme</td>
+                            </tr>
+                            <tr>
+                                <td><code>--r-main-font</code></td>
+                                <td><code>fontFamily</code></td>
+                                <td>Police (déjà reprise aujourd'hui)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>
+                    Mermaid n'accepte que des couleurs déjà calculées, pas
+                    <code>var(--x)</code>. Le code lit donc les valeurs finales
+                    avec <code>getComputedStyle</code> au moment du rendu. Un
+                    changement de thème rechargeant déjà la page, il n'y a rien
+                    à écouter en direct.
+                </p>
+                <pre>
+// Par défaut : les couleurs du deck. Retour au thème natif de Mermaid :
+ThemeInitializer.init({
+  tcMarkedOptions: { mermaid: { config: { theme: 'default' } } }
+});
+/* Piste 2 : du SCSS livré avec le thème, sans option. */</pre>
+            </section>
+
+            <section class="q" aria-labelledby="d">
+                <h2 id="d">Ce qui est décidé</h2>
+                <ul>
+                    <li>
+                        <strong>Piste 1, couleurs du deck : par défaut.</strong>
+                        Aucune version publiée ne contient Mermaid, il n'y a
+                        rien à préserver. Retour au thème natif de Mermaid avec
+                        <code>mermaid.config.theme</code> ou
+                        <code>mermaid.themes</code>.
+                    </li>
+                    <li>
+                        <strong>Piste 2, finition en CSS :</strong> validée
+                        (coins arrondis, ombres, traits plus épais, rien de
+                        plus).
+                    </li>
+                    <li>
+                        <strong>Suite :</strong> classes de palette par nœud,
+                        styles <code>sketch</code>, <code>neo</code>,
+                        <code>bold</code>, <code>mono</code>, accessibilité
+                        mesurée. Voir l'issue #162 et
+                        <code>docs/epics/mermaid.md</code>.
+                    </li>
+                </ul>
+            </section>
+        </div>
+
+        <script type="module">
+            // Le Mermaid embarqué par TalkControl (version épinglée), pas un CDN.
+            const MERMAID_URL =
+                '../web_modules/talk-control-revealjs-extensions/vendor/mermaid/dist/mermaid.esm.min.mjs';
+            let mermaid;
+            try {
+                ({ default: mermaid } = await import(MERMAID_URL));
+            } catch (error) {
+                document.getElementById('row-flow').innerHTML =
+                    '<p class="err">Mermaid n\'a pas pu être chargé : lancez <code>npm run start</code> ou ouvrez le site de la démo.</p>';
+                throw error;
+            }
+
+            const FLOW = `flowchart LR
+    A["Question"] --> B{"Clair ?"}
+    B -- oui --> C["Réponse"]
+    B -- non --> D["Reformuler"]
+    D --> B`;
+            const SEQ = `sequenceDiagram
+    participant O as Orateur
+    participant D as Deck
+    O->>D: touche suivante
+    D-->>O: diapo suivante`;
+            const decks = {
+                light: {
+                    slide: '#ffffff',
+                    mermaid: 'default',
+                    accent: '#0ab580',
+                    tint: '#dff6ee',
+                    text: '#1d1d2a',
+                    line: '#1d1d2a',
+                    dark: false,
+                },
+                blue: {
+                    slide: '#ffffff',
+                    mermaid: 'default',
+                    accent: '#1f5fd1',
+                    tint: '#e3ecfb',
+                    text: '#14213d',
+                    line: '#14213d',
+                    dark: false,
+                },
+                dark: {
+                    slide: '#181b20',
+                    mermaid: 'dark',
+                    accent: '#3fc79b',
+                    tint: '#1f3b33',
+                    text: '#eef2f5',
+                    line: '#9fb0bb',
+                    dark: true,
+                },
+            };
+            const FONT = 'Inter, system-ui, sans-serif';
+            let current = 'light',
+                run = 0;
+
+            function configFor(col, d) {
+                const base = {
+                    startOnLoad: false,
+                    securityLevel: 'strict',
+                    suppressErrorRendering: true,
+                    fontFamily: FONT,
+                };
+                if (col === 'A') return { ...base, theme: d.mermaid };
+                return {
+                    ...base,
+                    theme: 'base',
+                    themeVariables: {
+                        darkMode: d.dark,
+                        background: d.slide,
+                        fontFamily: FONT,
+                        primaryColor: d.tint,
+                        primaryTextColor: d.text,
+                        primaryBorderColor: d.accent,
+                        secondaryColor: d.tint,
+                        tertiaryColor: d.slide,
+                        lineColor: d.line,
+                        textColor: d.text,
+                        actorBkg: d.tint,
+                        actorBorder: d.accent,
+                        actorTextColor: d.text,
+                        actorLineColor: d.line,
+                        signalColor: d.line,
+                        signalTextColor: d.text,
+                        noteBkgColor: d.tint,
+                        noteTextColor: d.text,
+                        edgeLabelBackground: d.slide,
+                    },
+                };
+            }
+
+            async function renderAll() {
+                const ticket = ++run,
+                    d = decks[current];
+                for (const [rowId, src, key] of [
+                    ['row-flow', FLOW, 'f'],
+                    ['row-seq', SEQ, 's'],
+                ]) {
+                    const row = document.getElementById(rowId);
+                    row.replaceChildren();
+                    for (const col of ['A', 'B', 'C']) {
+                        const cell = document.createElement('div');
+                        cell.className =
+                            'cell' + (col === 'C' ? ' finish' : '');
+                        cell.style.setProperty('--slide', d.slide);
+                        row.appendChild(cell);
+                        try {
+                            mermaid.initialize(configFor(col, d));
+                            const { svg } = await mermaid.render(
+                                `m-${ticket}-${key}-${col}`,
+                                src
+                            );
+                            if (ticket !== run) return;
+                            cell.innerHTML = svg;
+                        } catch (e) {
+                            cell.innerHTML =
+                                '<p class="err">Rendu impossible : ' +
+                                String(e.message || e).slice(0, 120) +
+                                '</p>';
+                        }
+                    }
+                }
+            }
+            document.querySelectorAll('[data-pick]').forEach((b) =>
+                b.addEventListener('click', () => {
+                    current = b.dataset.pick;
+                    document
+                        .querySelectorAll('[data-pick]')
+                        .forEach((x) =>
+                            x.setAttribute('aria-pressed', String(x === b))
+                        );
+                    renderAll();
+                })
+            );
+            renderAll();
+        </script>
+    </body>
+</html>

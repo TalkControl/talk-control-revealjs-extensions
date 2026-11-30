@@ -15,6 +15,8 @@ Child issues planned for #162, one pull request each: shared palette (also neede
 
 Child issues planned for #167: `steps` automatic, explicit order with grouping, print and reduced motion with demo and documentation.
 
+Mock-ups: `demo/prototypes/mermaid-theming.html` renders the same diagrams today, with the deck colors, and with the CSS finish, with the Mermaid embedded in the package. Served by `npm run start` at `/prototypes/` and by the demo site.
+
 ## Decisions
 
 - 2026-11-30, #162: the deck colors apply **by default**; no published version contains Mermaid, so there is nothing to preserve. A native Mermaid theme is restored with `mermaid.config.theme` or `mermaid.themes`.
