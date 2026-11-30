@@ -172,7 +172,7 @@ source: [unsplash](https://unsplash.com/fr/photos/couloir-en-beton-avec-applique
 ## Transition with txt colored and underline colored
 
 ```md
-<!-- .slide: class="transition" style="--tc-transition-color: cornflowerblue; --tc-transition-line-color: darkorange;" -->
+<!-- .slide: class="transition" style="--tc-transition-color: royalblue; --tc-transition-line-color: darkorange;" -->
 
 # Talk Control Theme
 
@@ -182,6 +182,25 @@ source: [unsplash](https://unsplash.com/fr/photos/couloir-en-beton-avec-applique
 ![](./imgs/transition-txt-color-underline-color.png)
 
 The same override, scoped to the title/subtitle element itself via `data-tc-transition-color`/`data-tc-transition-line-color` instead of an inline `style` on the slide, is documented in [Attributes](./attributes.md).
+
+## Transition variables
+
+Every aspect of a transition slide is a custom property. Write it in the `style` of the slide (`<!-- .slide: class="transition" style="--tc-transition-color: royalblue;" -->`), in your theme, or as a `data-tc-transition-*` attribute on the heading (see [Attributes](./attributes.md)). The demo (_Classics / Transitions_) shows each one, followed by its "Code to produce" slide.
+
+| Variable                              | Default              | Effect                                                   |
+| ------------------------------------- | -------------------- | -------------------------------------------------------- |
+| `--tc-transition-color`               | `--tc-heading-color` | Color of the title and the subtitle                      |
+| `--tc-transition-line-color`          | the title color      | Color of the line under the title                        |
+| `--tc-transition-display-line`        | `block`              | `none` removes the line under the title                  |
+| `--tc-transition-title-font-size`     | `3em`                | Font size of the title                                   |
+| `--tc-transition-sub-title-font-size` | `2.4em`              | Font size of the subtitle                                |
+| `--tc-transition-padding-h1`          | `30px`               | Area around the title; also moves the line               |
+| `--tc-transition-margin-top`          | `250px`              | Top margin of the title, used to place it on the slide   |
+| `--tc-transition-left-right-mg-top`   | `450px`              | Top margin of the title with the `left` or `right` class |
+| `--tc-transition-top-mg-top`          | `30px`               | Top margin of the title with the `top` class             |
+| `--tc-transition-bottom-mg-top`       | `650px`              | Top margin of the title with the `bottom` class          |
+
+Keep the color readable on the background: the text must reach 4.5:1 (`royalblue` on white is 4.85:1, `cornflowerblue` only 2.97:1).
 
 ## Quotes slides
 
