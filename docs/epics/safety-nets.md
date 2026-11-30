@@ -6,12 +6,12 @@ Automatic checks and a complete, accessible demo, so that the manual part stays 
 
 ## Issues
 
-| Issue | What                                                                                                         | Status | Pull request | Next action                                                                                      |
-| ----- | ------------------------------------------------------------------------------------------------------------ | ------ | ------------ | ------------------------------------------------------------------------------------------------ |
-| #168  | Transitions demo: every `--tc-transition-*` variable shown, accessible colors                                | todo   |              | first issue to work on                                                                           |
-| #169  | Tests that would have caught #160: `dist/` references, dev-server log, and the `tc-mermaid` teardown message | todo   |              | create three child issues when starting: `dist/` test, teardown message, dev-log test            |
-| #170  | Safety nets: a11y strict in CI, install of the packed package (ESM and UMD), Firefox and WebKit, `npm audit` | todo   |              | create one child issue per net when starting                                                     |
-| #174  | Flaky Firefox test `a11y-tree-shortcuts`: axe analysis exceeds 30 s under load                               | todo   |              | measure `analyze`, narrow its scope; criterion: 50 runs in a row on Firefox with several workers |
+| Issue | What                                                                                                         | Status    | Pull request | Next action                                                                                      |
+| ----- | ------------------------------------------------------------------------------------------------------------ | --------- | ------------ | ------------------------------------------------------------------------------------------------ |
+| #168  | Transitions demo: every `--tc-transition-*` variable shown, accessible colors                                | in review | #176         | merge, then start #169                                                                           |
+| #169  | Tests that would have caught #160: `dist/` references, dev-server log, and the `tc-mermaid` teardown message | todo      |              | create three child issues when starting: `dist/` test, teardown message, dev-log test            |
+| #170  | Safety nets: a11y strict in CI, install of the packed package (ESM and UMD), Firefox and WebKit, `npm audit` | todo      |              | create one child issue per net when starting                                                     |
+| #174  | Flaky Firefox test `a11y-tree-shortcuts`: axe analysis exceeds 30 s under load                               | todo      |              | measure `analyze`, narrow its scope; criterion: 50 runs in a row on Firefox with several workers |
 
 ## Decisions
 
@@ -22,4 +22,6 @@ Automatic checks and a complete, accessible demo, so that the manual part stays 
 
 ## Resume here
 
-Start with #168. Then #169, then #170, each as one pull request, merged before the next one starts.
+#168 is in review (#176): once it is merged, set it to `done` and start #169. Then #170, each as one pull request, merged before the next one starts.
+
+Notes from #168: a contract test (`tests/contract/demo-transitions.contract.ts`) requires every `--tc-transition-*` variable of the theme to appear twice in the transitions demo (the slide and its code). Unit tests can time out at 5 s when the machine is loaded (seen once on `tc-ui-config` and `marked-tc-admonition`, green on rerun and in isolation).
