@@ -34,6 +34,10 @@ jobs:
         run: npm run test:contract
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps chromium firefox
+      - name: Accessibility scan (strict)
+        # `prea11y` rebuilds and prepares the demo; fails only on a violation
+        # missing from a11y-baseline.json (see AGENTS.md).
+        run: npm run a11y -- --strict
       - name: Run Playwright tests
         run: npm run e2e
       - name: Keep test report
