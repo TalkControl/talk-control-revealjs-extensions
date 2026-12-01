@@ -135,10 +135,12 @@ describe('dist/highlight contract', () => {
         // minifier and the build target rises to Chrome 111 / Firefox 114 /
         // Safari 16.4 (range media queries, `inset`, dropped prefixes).
         // Refreshed for the Mermaid diagrams (#92): `helpers/mermaid.scss` (diagram box, `zoom-*`).
+        // Refreshed for #183: the quote slide background is now bundled into
+        // the CSS as a data URI instead of a broken `url(scss/...)` path.
         const css = fs.readFileSync(MAIN_CSS);
         const hash = createHash('sha256').update(css).digest('hex');
         expect(hash).toBe(
-            'ccac30d4dceb657745a2b6718daa599dd93469eb952a76f16f0d5ab444a0943f'
+            '82e73bc96249980e9523cff1f27efd958faa863b3c491e7ef664ba3f3cafad65'
         );
     });
 });

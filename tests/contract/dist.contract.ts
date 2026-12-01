@@ -115,7 +115,6 @@ describe('dist/ contract', () => {
                 'cli/talk-control-a11y.js',
                 'cli/talk-control-a11y.js.map',
                 ...highlightFiles,
-                'images/quotes.webp',
                 'package.json',
                 DTS_FILE,
                 ESM_FILE,

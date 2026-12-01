@@ -2203,7 +2203,7 @@ filter:brightness(.25);
 width:200px;
 height:200px;
 color:var(--tc-quote-bg-color);
-background:url(scss/theme/specifics/images/quotes.webp) 0 0/contain;
+background:url(data:<sha256-f70be400fbcc>) 0 0/contain;
 position:absolute;
 top:150px;
 left:5px}
