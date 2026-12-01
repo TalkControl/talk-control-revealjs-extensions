@@ -244,6 +244,59 @@ describe('manageMermaid', () => {
         );
     });
 
+    it.each(['pagehide', 'beforeunload'])(
+        'stays silent when the page closes during a render (%s)',
+        async (eventName) => {
+            buildDeck('', [figure(0, 'A')]);
+            installFakeMermaid(
+                createFakeMermaid(async () => {
+                    window.dispatchEvent(new Event(eventName));
+                    // What a browser does to an in-flight request on teardown.
+                    return Promise.reject(undefined);
+                })
+            );
+
+            await expect(manageMermaid()).resolves.toBeUndefined();
+
+            expect(console.error).not.toHaveBeenCalled();
+        }
+    );
+
+    it('reports a failure without message, with a readable text and without rejecting', async () => {
+        buildDeck('', [figure(0, 'A')]);
+        installFakeMermaid(
+            createFakeMermaid(async () => Promise.reject(undefined))
+        );
+
+        await expect(manageMermaid()).resolves.toBeUndefined();
+
+        const element = document.querySelector('figure')!;
+        expect(element.getAttribute('data-tc-mermaid-state')).toBe('error');
+        expect(element.querySelector('.tc-mermaid-error')?.textContent).toBe(
+            'Unknown error'
+        );
+        expect(console.error).toHaveBeenCalledTimes(1);
+        expect(vi.mocked(console.error).mock.calls[0].join(' ')).not.toContain(
+            'undefined'
+        );
+    });
+
+    it('stops listening to the page closing once done', async () => {
+        buildDeck('', [figure(0, 'A')]);
+        installFakeMermaid(createFakeMermaid());
+        await manageMermaid();
+
+        window.dispatchEvent(new Event('pagehide'));
+        loaderInternals!.resetCache();
+        buildDeck('', [figure(0, 'B')]);
+        installFakeMermaid(
+            createFakeMermaid(async () => Promise.reject(new Error('boom')))
+        );
+        await manageMermaid();
+
+        expect(console.error).toHaveBeenCalledTimes(1);
+    });
+
     it('flags every diagram once, and keeps going, when Mermaid cannot be loaded', async () => {
         buildDeck('', [figure(0, 'A'), figure(1, 'B')]);
         loaderInternals!.setImporter(async () => {
