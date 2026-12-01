@@ -509,7 +509,11 @@ ThemeInitializer.init({
                 '../web_modules/talk-control-revealjs-extensions/vendor/mermaid/dist/mermaid.esm.min.mjs';
             let mermaid;
             try {
-                ({ default: mermaid } = await import(MERMAID_URL));
+                // The URL is built on purpose (Mermaid lives in web_modules, copied
+                // from dist/): tell Vite not to analyse it.
+                ({ default: mermaid } = await import(
+                    /* @vite-ignore */ MERMAID_URL
+                ));
             } catch (error) {
                 document.getElementById('row-flow').innerHTML =
                     '<p class="err">Mermaid n\'a pas pu être chargé : lancez <code>npm run start</code> ou ouvrez le site de la démo.</p>';

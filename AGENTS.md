@@ -55,6 +55,8 @@ npm run e2e          # Playwright end-to-end tests (Chromium + Firefox), against
 npm run a11y         # talk-control-a11y CLI (axe-core via Playwright), against demo/
 ```
 
+`e2e/dev-server-log.spec.ts` starts its own Vite server (same config as `npm run start`), loads the demo and the prototype pages, and fails on any warning or error the server printed (for example `Failed to load source map for …`, the trace of #160). Messages that are not about the demo are listed, with a reason, in `TOLERATED`: keep that list short.
+
 CI runs `lint` → `prettier` → `agents:check` → `test:run` → `build` → `test:contract` → `e2e` on every push to `main` and every PR. `npm run a11y` is not part of CI yet (tracked separately); run it locally before a release or when touching markup that could affect accessibility.
 
 ### Accessibility scan (`talk-control-a11y`)
