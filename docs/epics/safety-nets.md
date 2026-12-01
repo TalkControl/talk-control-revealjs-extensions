@@ -6,13 +6,14 @@ Automatic checks and a complete, accessible demo, so that the manual part stays 
 
 ## Issues
 
-| Issue | What                                                                                                         | Status      | Pull request     | Next action                                                                                                                                  |
-| ----- | ------------------------------------------------------------------------------------------------------------ | ----------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| #168  | Transitions demo: every `--tc-transition-*` variable shown, accessible colors                                | done        | #176             |                                                                                                                                              |
-| #169  | Tests that would have caught #160: `dist/` references, dev-server log, and the `tc-mermaid` teardown message | in progress | #184, #185, #186 | child issues #180 `dist/` test (done, #184), #181 teardown message (done, #185), #182 dev-log test (in progress); one PR each, in that order |
-| #170  | Safety nets: a11y strict in CI, install of the packed package (ESM and UMD), Firefox and WebKit, `npm audit` | todo        |                  | create one child issue per net when starting                                                                                                 |
-| #174  | Flaky Firefox test `a11y-tree-shortcuts`: axe analysis exceeds 30 s under load                               | todo        |                  | measure `analyze`, narrow its scope; criterion: 50 runs in a row on Firefox with several workers                                             |
-| #177  | Remove downstream theme names from the repository and check it with a contract test                          | todo        |                  | five mentions to fix (see the issue), then the guard test                                                                                    |
+| Issue | What                                                                                                         | Status    | Pull request     | Next action                                                                                      |
+| ----- | ------------------------------------------------------------------------------------------------------------ | --------- | ---------------- | ------------------------------------------------------------------------------------------------ |
+| #168  | Transitions demo: every `--tc-transition-*` variable shown, accessible colors                                | done      | #176             |                                                                                                  |
+| #169  | Tests that would have caught #160: `dist/` references, dev-server log, and the `tc-mermaid` teardown message | done      | #184, #185, #186 |                                                                                                  |
+| #183  | Quote slide background points at a file that ships (found by the `dist/` references test)                    | in review | (this PR)        | merge, then set to `done`                                                                        |
+| #170  | Safety nets: a11y strict in CI, install of the packed package (ESM and UMD), Firefox and WebKit, `npm audit` | todo      |                  | create one child issue per net when starting                                                     |
+| #174  | Flaky Firefox test `a11y-tree-shortcuts`: axe analysis exceeds 30 s under load                               | todo      |                  | measure `analyze`, narrow its scope; criterion: 50 runs in a row on Firefox with several workers |
+| #177  | Remove downstream theme names from the repository and check it with a contract test                          | todo      |                  | five mentions to fix (see the issue), then the guard test                                        |
 
 ## Decisions
 
@@ -26,7 +27,7 @@ Automatic checks and a complete, accessible demo, so that the manual part stays 
 
 ## Resume here
 
-#168 is done. #169 is split into #180 (test on `dist/` references, done in #184), #181 (teardown message, done in #185) and #182 (dev-server log test, in progress): one pull request each, merged before the next one starts. Then #170.
+#168 and #169 are done (#169 was split into #180, #181 and #182, delivered by #184, #185 and #186). #183, found by the `dist/` references test, is in review. Next, one pull request at a time: #174 (flaky Firefox test), then #170 (create one child issue per net when starting).
 
 #180 found a real defect, tracked as #183 (the quote background image pointed to a file missing from `dist/`). It is fixed: the image is bundled into the CSS and its entry is gone from `KNOWN_ISSUES` of `tests/contract/dist-references.contract.ts`, which now only keeps the Font Awesome `.ttf` / `fa-v4compatibility` fallbacks (a list that can only shrink).
 
