@@ -59,3 +59,18 @@ jobs:
           name: talk-control-revealjs-extensions-${{env.VERSION}}
           path: talk-control-revealjs-extensions-${{env.VERSION}}.tgz
           retention-days: 30
+
+  audit:
+    # Separate job on purpose: the advisory database changes without any code
+    # change, so a new advisory must not hide (or be hidden by) a code failure.
+    # No continue-on-error: the check stays visible and red until handled
+    # (see AGENTS.md, "Dependency audit"). `npm audit` only needs the lockfile.
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Audit production dependencies
+        run: npm run audit:prod
