@@ -29,8 +29,6 @@ const TAIL_BYTES = 512;
  * removed, so this list can only shrink.
  */
 const KNOWN_ISSUES = [
-    // `quote.scss` references an image folder that does not exist (#183).
-    'talk-control-revealjs-theme.css -> scss/theme/specifics/images/quotes.webp',
     // Only the woff2 fonts of Font Awesome are vendored on purpose (see
     // `scripts/vendor-manifest.ts`): every browser we target reads woff2, the
     // ttf entries are unused fallbacks of the same `@font-face`.
