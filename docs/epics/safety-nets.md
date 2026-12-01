@@ -13,7 +13,7 @@ Automatic checks and a complete, accessible demo, so that the manual part stays 
 | #183  | Quote slide background points at a file that ships (found by the `dist/` references test)                    | done      | #187             | none                                                      |
 | #170  | Safety nets: a11y strict in CI, install of the packed package (ESM and UMD), Firefox and WebKit, `npm audit` | todo      |                  | first child #190 (then #191, #192, #193)                  |
 | #190  | CI: `npm audit` on production dependencies, with a threshold                                                 | in review | #194             | merge, then set to `done`; next #191                      |
-| #191  | CI: run `npm run a11y -- --strict`                                                                           | in review | (this PR)        | merge, then set to `done`; next #192                      |
+| #191  | CI: run `npm run a11y -- --strict`                                                                           | in review | #196             | merge, then set to `done`; next #192                      |
 | #174  | Flaky Firefox test `a11y-tree-shortcuts`: axe analysis exceeds 30 s under load                               | in review | #188             | merge, then set to `done`                                 |
 | #177  | Remove downstream theme names from the repository and check it with a contract test                          | todo      |                  | five mentions to fix (see the issue), then the guard test |
 
