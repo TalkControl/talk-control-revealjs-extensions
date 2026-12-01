@@ -52,8 +52,10 @@ const DEFAULT_REVEAL_WIDTH = 960;
  *
  * Never rejects: a failing diagram, or a Mermaid that cannot be loaded, is
  * reported on the figure (`data-tc-mermaid-state="error"`, source kept
- * visible) and in the console, and the presentation goes on. Safe to call
- * several times: a figure is rendered once.
+ * visible) and in the console, and the presentation goes on. A failure
+ * while the page is closing is not one: the browser aborts what is in flight,
+ * so nothing is reported. Safe to call several times: a figure is rendered
+ * once.
  */
 export async function manageMermaid(
     options: TcMermaidOptions = {},
@@ -86,6 +88,14 @@ export async function manageMermaid(
 
     const container = createOffscreenContainer(reveal);
     document.body.appendChild(container);
+    // `beforeunload` comes first (and may be cancelled), `pagehide` is the
+    // sure one: requests are aborted between the two.
+    const closing = { value: false };
+    const markClosing = () => {
+        closing.value = true;
+    };
+    window.addEventListener('beforeunload', markClosing);
+    window.addEventListener('pagehide', markClosing);
     try {
         // On paper nothing is displayed: go straight through.
         const pause = !isPrintView(reveal);
@@ -93,9 +103,11 @@ export async function manageMermaid(
             if (pause && position > 0) {
                 await yieldToBrowser();
             }
-            await renderFigure(mermaid, figure, container);
+            await renderFigure(mermaid, figure, container, closing);
         }
     } finally {
+        window.removeEventListener('beforeunload', markClosing);
+        window.removeEventListener('pagehide', markClosing);
         container.remove();
     }
 }
@@ -185,7 +197,8 @@ function createOffscreenContainer(reveal: TcMermaidReveal): HTMLElement {
 async function renderFigure(
     mermaid: MermaidApi,
     figure: HTMLElement,
-    container: HTMLElement
+    container: HTMLElement,
+    closing: { value: boolean }
 ): Promise<void> {
     const index = figure.getAttribute('data-tc-mermaid') ?? '?';
     const diagram = figure.querySelector<HTMLElement>('.tc-mermaid-diagram');
@@ -207,9 +220,23 @@ async function renderFigure(
         bindFunctions?.(diagram);
         figure.setAttribute(STATE_ATTRIBUTE, 'rendered');
     } catch (error) {
-        console.error(`tc-mermaid: diagram ${index} failed to render`, error);
-        showError(figure, (error as Error).message ?? String(error));
+        if (closing.value) {
+            return;
+        }
+        const message = errorMessage(error);
+        console.error(
+            `tc-mermaid: diagram ${index} failed to render: ${message}`,
+            error
+        );
+        showError(figure, message);
     }
+}
+
+/** A rejection is not always an `Error`: it can be a string, or nothing at all. */
+function errorMessage(error: unknown): string {
+    const message =
+        error instanceof Error ? error.message : (error as string | undefined);
+    return message ? String(message) : 'Unknown error';
 }
 
 function showError(figure: HTMLElement, message: string): void {
