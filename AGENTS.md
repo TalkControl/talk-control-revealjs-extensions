@@ -57,7 +57,18 @@ npm run a11y         # talk-control-a11y CLI (axe-core via Playwright), against 
 
 `e2e/dev-server-log.spec.ts` starts its own Vite server (same config as `npm run start`), loads the demo and the prototype pages, and fails on any warning or error the server printed (for example `Failed to load source map for …`, the trace of #160). Messages that are not about the demo are listed, with a reason, in `TOLERATED`: keep that list short.
 
-CI runs `lint` → `prettier` → `agents:check` → `test:run` → `build` → `test:contract` → `e2e` on every push to `main` and every PR. `npm run a11y` is not part of CI yet (tracked separately); run it locally before a release or when touching markup that could affect accessibility.
+CI runs `lint` → `prettier` → `agents:check` → `test:run` → `build` → `test:contract` → `e2e` on every push to `main` and every PR, plus a separate `audit` job (`npm run audit:prod`, see below). `npm run a11y` is not part of CI yet (tracked separately); run it locally before a release or when touching markup that could affect accessibility.
+
+### Dependency audit (`audit:prod`)
+
+`npm run audit:prod` runs `npm audit --omit=dev --audit-level=moderate`: it only looks at the production dependencies (what consumers install) and fails on `moderate`, `high` or `critical` advisories. Measured on 2026-12-01: 0 vulnerabilities in production; `npm audit` with dev dependencies reports 3 (1 critical `cross-spawn`, 2 moderate `minimatch` / `@microsoft/api-extractor`), all in build tooling that never ships, so dev is deliberately not audited in CI. `low` is left out to avoid noise from advisories that are not exploitable in a library.
+
+It is a separate job (`audit` in `pr.yml` and `main.yml`), not a step of the main job: the advisory database changes without any code change, so a new advisory can turn `main` red on its own. The separate job keeps that signal visible without hiding, or being hidden by, a code failure. There is no `continue-on-error`: a red audit is to be handled, not ignored.
+
+When it fails:
+
+1. Read the report (`npm run audit:prod`), then update the dependency (`npm update <pkg>` or a version bump in `package.json`) and rerun the pipeline.
+2. If no fix exists or the advisory does not apply to how the library uses the package, do not lower the level: record an exception in the epic file (`docs/epics/`) with the advisory id, the reason, the date and a review date, then open an issue to revisit it.
 
 ### Accessibility scan (`talk-control-a11y`)
 
