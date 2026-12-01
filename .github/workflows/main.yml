@@ -33,6 +33,13 @@ jobs:
         run: npm run build
       - name: Contract Tests
         run: npm run test:contract
+      - name: Install Chromium (accessibility scan only)
+        # The e2e below stay disabled (#195); the scan only needs Chromium.
+        run: npx playwright install --with-deps chromium
+      - name: Accessibility scan (strict)
+        # `prea11y` rebuilds and prepares the demo; fails only on a violation
+        # missing from a11y-baseline.json (see AGENTS.md).
+        run: npm run a11y -- --strict
       # TODO: setup Playwright tests or remove this 
       # - name: Install Playwright Browsers
       #   run: npx playwright install --with-deps
