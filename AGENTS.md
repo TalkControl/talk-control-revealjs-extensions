@@ -68,7 +68,7 @@ It is a separate job (`audit` in `pr.yml` and `main.yml`), not a step of the mai
 When it fails:
 
 1. Read the report (`npm run audit:prod`), then update the dependency (`npm update <pkg>` or a version bump in `package.json`) and rerun the pipeline.
-2. If no fix exists or the advisory does not apply to how the library uses the package, do not lower the level: record an exception in the epic file (`docs/epics/`) with the advisory id, the reason, the date and a review date, then open an issue to revisit it.
+2. If no fix exists or the advisory does not apply to how the library uses the package, do not lower the level: record an exception in the epic file (`docs/epics/`) with the advisory id, the reason, the date and a review date, then open an issue to revisit it. There is no allowlist file: the exception is a decision on paper, it does not silence the job, so `main` stays red until the dependency is fixed or replaced. If that becomes too costly, add an explicit mechanism in a dedicated issue rather than lowering the level.
 
 ### Accessibility scan (`talk-control-a11y`)
 
