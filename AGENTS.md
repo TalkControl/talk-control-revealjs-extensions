@@ -70,6 +70,15 @@ When it fails:
 1. Read the report (`npm run audit:prod`), then update the dependency (`npm update <pkg>` or a version bump in `package.json`) and rerun the pipeline.
 2. If no fix exists or the advisory does not apply to how the library uses the package, do not lower the level: record an exception in the epic file (`docs/epics/`) with the advisory id, the reason, the date and a review date, then open an issue to revisit it. There is no allowlist file: the exception is a decision on paper, it does not silence the job, so `main` stays red until the dependency is fixed or replaced. If that becomes too costly, add an explicit mechanism in a dedicated issue rather than lowering the level.
 
+### Packed install (`e2e/packed-install.spec.ts`)
+
+Simulates a consumer, with no help from the repository layout: `npm pack --ignore-scripts` of the repository, `npm install <tarball>` in a blank temporary project (`os.tmpdir()`, removed in `afterAll`), the package entry points resolved by Node itself (`exports` for `import`, `require`, `./theme` and `./highlight/*`), then a page served by a throwaway HTTP server (`127.0.0.1`, port 0) loads a deck with a Font Awesome icon, a Feather icon and a Mermaid diagram, as an ES module (import map, as the docs' bare `import`) and as a classic UMD `<script>`. It fails on any console error, page error, failed request, 4xx/5xx response, or request leaving the local server, and the failure message lists what the page reported.
+
+- It guards what only a real install shows: a file missing from `files`, a wrong `exports` / `main` path, a vendor file (Mermaid, icons, fonts) that does not ship.
+- It needs `dist/` built (`npm run build`); the tarball is packed with `--ignore-scripts` so `prepare` does not rewrite `dist/` under the other specs. `npm install` runs with `--prefer-offline` (declared dependencies come from the npm cache filled by `npm ci`, the bundles embed them anyway).
+- The setup (pack + install, ~5 s) runs once per Playwright project: the describe is `serial`. Browser-agnostic: a new project in `playwright.config.ts` (WebKit, #193) runs it with no change.
+- Run it alone: `npm run build && npx playwright test e2e/packed-install.spec.ts` (add `--project=firefox` to pick a browser).
+
 ### Accessibility scan (`talk-control-a11y`)
 
 Internal/maintainer tool, no public API or CLI compatibility promise. Engine (`src/a11y/*.ts`, pure, unit-tested) + scan/CLI (`src/a11y/cli/*.ts`, browser-dependent, covered by `e2e/a11y-cli.spec.ts`), built by a second, independent Vite config (`vite.cli.config.ts`) to `dist/cli/talk-control-a11y.js`.
