@@ -6,13 +6,13 @@ Automatic checks and a complete, accessible demo, so that the manual part stays 
 
 ## Issues
 
-| Issue | What                                                                                                         | Status      | Pull request | Next action                                                                                                                           |
-| ----- | ------------------------------------------------------------------------------------------------------------ | ----------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| #168  | Transitions demo: every `--tc-transition-*` variable shown, accessible colors                                | done        | #176         |                                                                                                                                       |
-| #169  | Tests that would have caught #160: `dist/` references, dev-server log, and the `tc-mermaid` teardown message | in progress | #184         | child issues #180 `dist/` test (done, #184), #181 teardown message (in progress, #185), #182 dev-log test; one PR each, in that order |
-| #170  | Safety nets: a11y strict in CI, install of the packed package (ESM and UMD), Firefox and WebKit, `npm audit` | todo        |              | create one child issue per net when starting                                                                                          |
-| #174  | Flaky Firefox test `a11y-tree-shortcuts`: axe analysis exceeds 30 s under load                               | todo        |              | measure `analyze`, narrow its scope; criterion: 50 runs in a row on Firefox with several workers                                      |
-| #177  | Remove downstream theme names from the repository and check it with a contract test                          | todo        |              | five mentions to fix (see the issue), then the guard test                                                                             |
+| Issue | What                                                                                                         | Status      | Pull request | Next action                                                                                                                                  |
+| ----- | ------------------------------------------------------------------------------------------------------------ | ----------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| #168  | Transitions demo: every `--tc-transition-*` variable shown, accessible colors                                | done        | #176         |                                                                                                                                              |
+| #169  | Tests that would have caught #160: `dist/` references, dev-server log, and the `tc-mermaid` teardown message | in progress | #184, #185   | child issues #180 `dist/` test (done, #184), #181 teardown message (done, #185), #182 dev-log test (in progress); one PR each, in that order |
+| #170  | Safety nets: a11y strict in CI, install of the packed package (ESM and UMD), Firefox and WebKit, `npm audit` | todo        |              | create one child issue per net when starting                                                                                                 |
+| #174  | Flaky Firefox test `a11y-tree-shortcuts`: axe analysis exceeds 30 s under load                               | todo        |              | measure `analyze`, narrow its scope; criterion: 50 runs in a row on Firefox with several workers                                             |
+| #177  | Remove downstream theme names from the repository and check it with a contract test                          | todo        |              | five mentions to fix (see the issue), then the guard test                                                                                    |
 
 ## Decisions
 
@@ -20,11 +20,12 @@ Automatic checks and a complete, accessible demo, so that the manual part stays 
 - 2026-11-30, #169: both checks, the `dist/` test and the dev-server log; fix the cause of `tc-mermaid: diagram 0 failed to render undefined` (no error logged when the page closes during a render) instead of filtering it.
 - 2026-11-30, #170: WebKit (Safari) is covered as well as Firefox, at minimum for the install smoke test, the demo in three themes, a rendered diagram and `?print-pdf`; manual checks stay a local trial in Chrome and a global read of the pull request.
 - 2026-12-01, #181: a render failing while the page closes (`beforeunload` / `pagehide`) is not reported; a rejection with no message is reported as `Unknown error` instead of `undefined`, and no longer makes `manageMermaid` reject.
+- 2026-12-01, #182: the log is read from a Vite server started by the spec through the Vite API (`createServer` with a collecting logger), not from the shared Playwright `webServer`, whose log mixes 124 tests. In #160 Vite printed a _warning_ (`Failed to load source map for …`), not an error: the test fails on any warning or error except the short `TOLERATED` list.
 - 2026-11-30: one issue = one pull request; delivered themes the palette must cover: the default theme, the dark theme and the demo's `sample` theme.
 
 ## Resume here
 
-#168 is done. #169 is split into #180 (test on `dist/` references, done in #184), #181 (teardown message, in progress) and #182 (dev-server log test): one pull request each, merged before the next one starts. Then #170.
+#168 is done. #169 is split into #180 (test on `dist/` references, done in #184), #181 (teardown message, done in #185) and #182 (dev-server log test, in progress): one pull request each, merged before the next one starts. Then #170.
 
 #180 found a real defect, tracked as #183 (the quote background image points to a file missing from `dist/`); it is listed in `KNOWN_ISSUES` of `tests/contract/dist-references.contract.ts`, a list that can only shrink.
 
