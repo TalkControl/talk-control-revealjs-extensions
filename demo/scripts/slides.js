@@ -59,12 +59,6 @@ function toolsSlides() {
 }
 
 function formation(showType) {
-    // `helpers-only`: the helpers chapter alone, without the classics/intro
-    // slides (about half of the DOM of the helpers deck). For e2e tests that
-    // target one helper and must stay fast under CPU load (#189).
-    if (showType === 'helpers-only') {
-        return helpersSlides().map((slidePath) => ({ path: slidePath }));
-    }
     return [
         //
         ...schoolSlides(),

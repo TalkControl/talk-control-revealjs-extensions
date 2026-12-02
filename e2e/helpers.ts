@@ -31,3 +31,30 @@ export async function gotoSlide(page: Page, h: number, v = 0): Promise<void> {
     await waitForDeckReady(page);
     await page.evaluate(({ h, v }) => window.Reveal.slide(h, v), { h, v });
 }
+
+/**
+ * Make the demo load the helpers chapter alone, without the classics/intro
+ * slides (about 1600 DOM elements instead of ~4000). For e2e tests whose slides
+ * all live in that chapter and that must stay fast under CPU load (#189).
+ *
+ * The demo content is untouched: the test serves `scripts/slides.js` with its
+ * slide list swapped. Call it before `page.goto`. Fails loudly if the demo's
+ * init call changes shape.
+ * @param {Page} page
+ */
+export async function useHelpersOnlyDeck(page: Page): Promise<void> {
+    await page.route('**/scripts/slides.js', async (route) => {
+        const response = await route.fetch();
+        const source = await response.text();
+        const patched = source.replace(
+            'slidesFactory: formation,',
+            'slidesFactory: () => helpersSlides().map((path) => ({ path })),'
+        );
+        if (patched === source) {
+            throw new Error(
+                'useHelpersOnlyDeck: `slidesFactory: formation,` not found in demo/scripts/slides.js'
+            );
+        }
+        await route.fulfill({ response, body: patched });
+    });
+}

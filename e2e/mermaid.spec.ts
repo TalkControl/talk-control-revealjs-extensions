@@ -4,15 +4,14 @@ import { readFile, stat } from 'node:fs/promises';
 import { type AddressInfo } from 'node:net';
 import path from 'node:path';
 
-import { waitForDeckReady } from './helpers';
+import { useHelpersOnlyDeck, waitForDeckReady } from './helpers';
 
 /**
  * Mermaid diagrams (#92), end to end on the real demo and on two small
  * fixtures (UMD build, deck hosted under a nested path).
  */
 
-// `helpers-only`: the helpers chapter without the classics/intro slides, about
-// 1600 DOM elements instead of ~4000. Every diagram lives in that chapter, and
+// The two demo describes load the helpers chapter alone (`useHelpersOnlyDeck`):
 // the full deck made `goto` + deck ready exceed the 30 s timeout under CPU
 // load on Firefox (#189).
 const FIGURE = '.reveal .slides figure[data-tc-mermaid]';
@@ -39,6 +38,10 @@ function trackMermaidRequests(page: Page): string[] {
 }
 
 test.describe('in the demo', () => {
+    test.beforeEach(async ({ page }) => {
+        await useHelpersOnlyDeck(page);
+    });
+
     test('renders every diagram as an SVG, with no console error', async ({
         page,
     }) => {
@@ -49,7 +52,7 @@ test.describe('in the demo', () => {
         );
         page.on('pageerror', (e) => errors.push(e.message));
 
-        await page.goto('/index.html?data-type=helpers-only');
+        await page.goto('/index.html?data-type=helpers');
         await waitForDeckReady(page);
         await allRendered(page, DIAGRAMS);
 
@@ -63,7 +66,7 @@ test.describe('in the demo', () => {
     test('a diagram on a slide not visited yet has a real size', async ({
         page,
     }) => {
-        await page.goto('/index.html?data-type=helpers-only');
+        await page.goto('/index.html?data-type=helpers');
         await waitForDeckReady(page);
         await allRendered(page, DIAGRAMS);
 
@@ -98,7 +101,7 @@ test.describe('in the demo', () => {
     test('a diagram animated as a fragment shows up on the next step', async ({
         page,
     }) => {
-        await page.goto('/index.html?data-type=helpers-only');
+        await page.goto('/index.html?data-type=helpers');
         await waitForDeckReady(page);
         await allRendered(page, DIAGRAMS);
 
@@ -128,7 +131,7 @@ test.describe('in the demo', () => {
         test.setTimeout(90_000);
         const fillOf = async (theme: string) => {
             await page.goto(
-                `/index.html?data-type=helpers-only&data-theme=${theme}`
+                `/index.html?data-type=helpers&data-theme=${theme}`
             );
             await waitForDeckReady(page);
             await allRendered(page, DIAGRAMS);
@@ -151,7 +154,7 @@ test.describe('in the demo', () => {
     test('reveal.js .element attributes land on the figure, whose diagram still renders', async ({
         page,
     }) => {
-        await page.goto('/index.html?data-type=helpers-only');
+        await page.goto('/index.html?data-type=helpers');
         await waitForDeckReady(page);
         await allRendered(page, DIAGRAMS);
 
@@ -170,6 +173,8 @@ test.describe('in the demo', () => {
     test('a deck without a diagram never requests Mermaid', async ({
         page,
     }) => {
+        // The real `tools` deck, not the helpers-only one.
+        await page.unroute('**/scripts/slides.js');
         const requests = trackMermaidRequests(page);
         await page.goto('/index.html?data-type=tools');
         await waitForDeckReady(page);
@@ -183,7 +188,7 @@ test.describe('in the demo', () => {
         page,
     }) => {
         const requests = trackMermaidRequests(page);
-        await page.goto('/index.html?data-type=helpers-only');
+        await page.goto('/index.html?data-type=helpers');
         await waitForDeckReady(page);
         await allRendered(page, DIAGRAMS);
 
@@ -197,7 +202,7 @@ test.describe('in the demo', () => {
     test('print-pdf: every diagram is in the slides before the pagination', async ({
         page,
     }) => {
-        await page.goto('/index.html?data-type=helpers-only&print-pdf');
+        await page.goto('/index.html?data-type=helpers&print-pdf');
         await waitForDeckReady(page);
 
         // reveal.js may repeat a slide per fragment step in the PDF: count
@@ -250,7 +255,8 @@ test.describe('size and zoom', () => {
         svg.evaluate((el) => (el as SVGSVGElement).getScreenCTM()!.a);
 
     test.beforeEach(async ({ page }) => {
-        await page.goto('/index.html?data-type=helpers-only');
+        await useHelpersOnlyDeck(page);
+        await page.goto('/index.html?data-type=helpers');
         await waitForDeckReady(page);
         await allRendered(page, DIAGRAMS);
     });
