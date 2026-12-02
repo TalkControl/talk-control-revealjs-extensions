@@ -18,7 +18,7 @@ Automatic checks and a complete, accessible demo, so that the manual part stays 
 | #193  | WebKit (Safari) in Playwright and in the CI                                                                  | done      | #198             | none                                                      |
 | #174  | Flaky Firefox test `a11y-tree-shortcuts`: axe analysis exceeds 30 s under load                               | done      | #188             | none                                                      |
 | #189  | Flaky Firefox e2e under load: `full-center`, `mermaid`, `prototypes` exceed 30 s, often on `page.goto`       | done      | #199             | none                                                      |
-| #195  | Playwright e2e on `main` (all three browsers), fix the CI description in `AGENTS.md`                         | in review | #NNN             | merge, verify a real run on `main`, then close #170       |
+| #195  | Playwright e2e on `main` (all three browsers), fix the CI description in `AGENTS.md`                         | in review | #200             | merge, verify a real run on `main`, then close #170       |
 | #177  | Remove downstream theme names from the repository and check it with a contract test                          | todo      |                  | five mentions to fix (see the issue), then the guard test |
 
 ## Decisions
