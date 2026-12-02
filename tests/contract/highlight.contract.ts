@@ -137,10 +137,12 @@ describe('dist/highlight contract', () => {
         // Refreshed for the Mermaid diagrams (#92): `helpers/mermaid.scss` (diagram box, `zoom-*`).
         // Refreshed for #183: the quote slide background is now bundled into
         // the CSS as a data URI instead of a broken `url(scss/...)` path.
+        // Refreshed for #9: the background transition custom properties and
+        // the content transition that follows them.
         const css = fs.readFileSync(MAIN_CSS);
         const hash = createHash('sha256').update(css).digest('hex');
         expect(hash).toBe(
-            '82e73bc96249980e9523cff1f27efd958faa863b3c491e7ef664ba3f3cafad65'
+            'b7f4cb67534346503fc2895b24d46105990e387c55f8654980851371f2907327'
         );
     });
 });

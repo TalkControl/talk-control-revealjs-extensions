@@ -47,6 +47,21 @@ In your css you have to override what you need in `body[data-theme='XXX']` selec
 
 By default the theme offers you several custom properties to override the main elements of your deck. So you can easily define new values for it in your theme to change for your needs. You can see [here](../src/scss/theme/talk-control-custom-properties.scss) the list of custom properties available.
 
+### Light to dark slide changes
+
+When a light slide is followed by a dark one (or the other way round), reveal.js fades the background for 800 ms whatever the slide transition. TalkControl makes the slide content follow the same clock for the `none` (default) and `fade` transitions, so light text never shows on a still-light background. Two custom properties set it, with reveal.js's own values as default:
+
+```css
+:root {
+    --tc-bg-transition-duration: 0.8s;
+    --tc-bg-transition-easing: cubic-bezier(0.26, 0.86, 0.44, 0.985);
+}
+```
+
+- A longer duration makes the change softer, `0s` gives an instant change back (the content then also switches at once).
+- It applies to every background change (colors, `with-code-dark`, images). `prefers-reduced-motion: reduce` still removes it (see below).
+- Per slide, reveal.js's `data-background-transition` keeps priority.
+
 ### RevealJS custom properties
 
 If you want to complete your theming, RevealJS allows you also to customize some aspects of Reveal. You can find the list of RevealJS custom properties [here](https://github.com/hakimel/reveal.js/blob/6.0.2/css/theme/template/settings.scss) (reveal.js 6 exposes every Sass setting of this file as a `--r-*` custom property)

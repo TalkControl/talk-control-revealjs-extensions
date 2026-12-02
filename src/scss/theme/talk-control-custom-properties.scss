@@ -26,6 +26,16 @@
     --tc-credits-color: #{$main-color};
 
     //////////////////////////
+    // Background transition (light <-> dark slide changes)
+    //////////////////////////
+    // Same values as reveal.js uses for the background fade. With the `none`
+    // and `fade` slide transitions the slide content follows this clock, so
+    // light text never shows on a still-light background. Set the duration to
+    // `0s` to get an instant change back.
+    --tc-bg-transition-duration: 0.8s;
+    --tc-bg-transition-easing: cubic-bezier(0.26, 0.86, 0.44, 0.985);
+
+    //////////////////////////
     // Properties for transitions slides
     //////////////////////////
     --tc-transition-padding-h1: 30px; // Area around title

@@ -39,6 +39,8 @@
     "--tc-table-bg": "#efefef",
     "--tc-credits-bg": "#efefefcc",
     "--tc-credits-color": "#1d1d1d",
+    "--tc-bg-transition-duration": ".8s",
+    "--tc-bg-transition-easing": "cubic-bezier(.26, .86, .44, .985)",
     "--tc-transition-padding-h1": "30px",
     "--tc-transition-color": "var(--tc-heading-color)",
     "--tc-transition-title-font-size": "3em",
