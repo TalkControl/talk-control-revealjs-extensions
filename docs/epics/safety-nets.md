@@ -12,11 +12,11 @@ Automatic checks and a complete, accessible demo, so that the manual part stays 
 | #169  | Tests that would have caught #160: `dist/` references, dev-server log, and the `tc-mermaid` teardown message | done      | #184, #185, #186 |                                                               |
 | #183  | Quote slide background points at a file that ships (found by the `dist/` references test)                    | done      | #187             | none                                                          |
 | #170  | Safety nets: a11y strict in CI, install of the packed package (ESM and UMD), Firefox and WebKit, `npm audit` | todo      |                  | #190, #191, #192, #193 delivered once merged; #195 after #189 |
-| #190  | CI: `npm audit` on production dependencies, with a threshold                                                 | in review | #194             | merge, then set to `done`; next #191                          |
-| #191  | CI: run `npm run a11y -- --strict`                                                                           | in review | #196             | merge, then set to `done`; next #192                          |
-| #192  | Install of the packed package in a blank project, ESM and UMD (`e2e/packed-install.spec.ts`)                 | in review | #197             | merge, then set to `done`; next #193                          |
+| #190  | CI: `npm audit` on production dependencies, with a threshold                                                 | done      | #194             | none                                                          |
+| #191  | CI: run `npm run a11y -- --strict`                                                                           | done      | #196             | none                                                          |
+| #192  | Install of the packed package in a blank project, ESM and UMD (`e2e/packed-install.spec.ts`)                 | done      | #197             | none                                                          |
 | #193  | WebKit (Safari) in Playwright and in the CI                                                                  | in review | (this PR)        | merge, then set to `done`; next #195 (after #189)             |
-| #174  | Flaky Firefox test `a11y-tree-shortcuts`: axe analysis exceeds 30 s under load                               | in review | #188             | merge, then set to `done`                                     |
+| #174  | Flaky Firefox test `a11y-tree-shortcuts`: axe analysis exceeds 30 s under load                               | done      | #188             | none                                                          |
 | #177  | Remove downstream theme names from the repository and check it with a contract test                          | todo      |                  | five mentions to fix (see the issue), then the guard test     |
 
 ## Decisions
@@ -36,7 +36,7 @@ Automatic checks and a complete, accessible demo, so that the manual part stays 
 
 ## Resume here
 
-#168 and #169 are done (#169 was split into #180, #181 and #182, delivered by #184, #185 and #186). #183 is done and #174 (flaky Firefox test) is in review. #190 (`npm audit`, first child of #170), #191 (`a11y --strict` in CI), #192 (install of the packed package, ESM and UMD) and #193 are in review. #193 (WebKit in Playwright and in the CI) is in review. Next, one pull request at a time: #195 (e2e on `main`), after #189.
+#168 and #169 are done (#169 was split into #180, #181 and #182, delivered by #184, #185 and #186). #183, #174, #190, #191 and #192 are done. #193 (WebKit in Playwright and in the CI) is in review. Next, one pull request at a time: #195 (e2e on `main`), after #189.
 
 #180 found a real defect, tracked as #183 (the quote background image pointed to a file missing from `dist/`). It is fixed: the image is bundled into the CSS and its entry is gone from `KNOWN_ISSUES` of `tests/contract/dist-references.contract.ts`, which now only keeps the Font Awesome `.ttf` / `fa-v4compatibility` fallbacks (a list that can only shrink).
 
