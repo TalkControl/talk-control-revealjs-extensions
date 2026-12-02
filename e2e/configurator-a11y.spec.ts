@@ -26,6 +26,17 @@ import { waitForDeckReady } from './helpers';
  * dialog wraps focus itself instead of depending on it.
  */
 
+// Safari/WebKit on macOS does not Tab onto buttons unless the system option
+// "Press Tab to highlight each item" is on (Option+Tab reaches them): the
+// dialog's buttons would be skipped and the test would not exercise the trap.
+// WebKit on Linux (the CI) Tabs onto buttons like the other engines.
+function tabKeys(browserName: string): { forward: string; backward: string } {
+    const optionTab = browserName === 'webkit' && process.platform === 'darwin';
+    return optionTab
+        ? { forward: 'Alt+Tab', backward: 'Alt+Shift+Tab' }
+        : { forward: 'Tab', backward: 'Shift+Tab' };
+}
+
 // Runs in the browser: whether the element is its shadow root's active element.
 const isFocused = (el: Element) =>
     (el.getRootNode() as ShadowRoot).activeElement === el;
@@ -138,7 +149,9 @@ test.describe('Configurator dialog accessibility (issue #106)', () => {
 
     test('Tab never escapes the dialog to the rest of the page', async ({
         page,
+        browserName,
     }) => {
+        const keys = tabKeys(browserName);
         const dialog = page.locator(DIALOG_SELECTOR);
         await page.keyboard.press('c');
         await expect(dialog).toBeVisible();
@@ -147,7 +160,7 @@ test.describe('Configurator dialog accessibility (issue #106)', () => {
         // two tabs, the talk-control panel's nested controls, apply button)
         // more than once, in both directions.
         for (let i = 0; i < 20; i++) {
-            await page.keyboard.press('Tab');
+            await page.keyboard.press(keys.forward);
             expect(
                 await isFocusInsideDialog(page),
                 `Tab #${i + 1} (forward) moved focus outside the dialog (now on ${await getDeepActiveElementDescriptor(page)})`
@@ -155,7 +168,7 @@ test.describe('Configurator dialog accessibility (issue #106)', () => {
         }
 
         for (let i = 0; i < 20; i++) {
-            await page.keyboard.press('Shift+Tab');
+            await page.keyboard.press(keys.backward);
             expect(
                 await isFocusInsideDialog(page),
                 `Shift+Tab #${i + 1} (backward) moved focus outside the dialog (now on ${await getDeepActiveElementDescriptor(page)})`
@@ -229,7 +242,9 @@ test.describe('Configurator dialog accessibility (issue #106)', () => {
 
     test('Tab reaches the "RevealJS" tab and Enter activates it', async ({
         page,
+        browserName,
     }) => {
+        const keys = tabKeys(browserName);
         const dialog = page.locator(DIALOG_SELECTOR);
         const revealjsTab = page.locator(
             'tc-configurator-element #revealjs-tab'
@@ -244,7 +259,7 @@ test.describe('Configurator dialog accessibility (issue #106)', () => {
             i < 3 && !(await revealjsTab.evaluate(isFocused));
             i++
         ) {
-            await page.keyboard.press('Tab');
+            await page.keyboard.press(keys.forward);
         }
         await expect(revealjsTab).toBeFocused();
 

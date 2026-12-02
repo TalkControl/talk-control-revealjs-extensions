@@ -51,9 +51,15 @@ npm run prettier:fix # Fix formatting
 Run a single test file: `npx vitest run src/addons/tc-copy-clipboard.spec.ts`
 
 ```bash
-npm run e2e          # Playwright end-to-end tests (Chromium + Firefox), against demo/
+npm run e2e          # Playwright end-to-end tests (Chromium + Firefox + WebKit), against demo/
 npm run a11y         # talk-control-a11y CLI (axe-core via Playwright), against demo/
 ```
+
+Run one browser: `npm run e2e -- --project=webkit` (or `chromium`, `firefox`); `npm run e2e` runs `pree2e` first, which prepares `demo/web_modules` (a bare `npx playwright test` fails every deck test without it). WebKit needs `npx playwright install webkit` once (`--with-deps` on Linux).
+
+Browser-specific skips (each has a written reason in the spec): `e2e/dev-server-log.spec.ts` and `e2e/a11y-cli.spec.ts` run on Chromium only (server-side log and CLI, checked once, not per browser). No WebKit-only skip (#193). One portability rule: Safari on macOS does not Tab onto buttons (system option "Press Tab to highlight each item"), so `e2e/configurator-a11y.spec.ts` presses Alt+Tab there (`tabKeys`).
+
+The demo in the default, dark and `sample` themes and `?print-pdf` are covered on every browser by `e2e/demo-themes.spec.ts`.
 
 `e2e/dev-server-log.spec.ts` starts its own Vite server (same config as `npm run start`), loads the demo and the prototype pages, and fails on any warning or error the server printed (for example `Failed to load source map for …`, the trace of #160). Messages that are not about the demo are listed, with a reason, in `TOLERATED`: keep that list short.
 
@@ -76,7 +82,7 @@ Simulates a consumer, with no help from the repository layout: `npm pack --ignor
 
 - It guards what only a real install shows: a file missing from `files`, a wrong `exports` / `main` path, a vendor file (Mermaid, icons, fonts) that does not ship.
 - It needs `dist/` built (`npm run build`); the tarball is packed with `--ignore-scripts` so `prepare` does not rewrite `dist/` under the other specs. `npm install` runs with `--prefer-offline` (declared dependencies come from the npm cache filled by `npm ci`, the bundles embed them anyway).
-- The setup (pack + install, ~5 s) runs once per Playwright project: the describe is `serial`. Browser-agnostic: a new project in `playwright.config.ts` (WebKit, #193) runs it with no change.
+- The setup (pack + install, ~5 s) runs once per Playwright project: the describe is `serial`. Browser-agnostic: it runs unchanged on Chromium, Firefox and WebKit.
 - Run it alone: `npm run build && npx playwright test e2e/packed-install.spec.ts` (add `--project=firefox` to pick a browser).
 
 ### Accessibility scan (`talk-control-a11y`)
