@@ -22,6 +22,10 @@ export default defineConfig({
             name: 'firefox',
             use: { ...devices['Desktop Firefox'] },
         },
+        {
+            name: 'webkit',
+            use: { ...devices['Desktop Safari'] },
+        },
     ],
     webServer: {
         command: `npx vite --config vite.demo.config.ts --port ${PORT} --strictPort --no-open --host 127.0.0.1`,
