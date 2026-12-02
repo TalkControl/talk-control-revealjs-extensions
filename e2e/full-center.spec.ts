@@ -173,11 +173,20 @@ function scaleFactorFor(slide: Rect, logicalSlideHeight: number): number {
 
 const LOGICAL_SLIDE_HEIGHT = 1080;
 
+/**
+ * Every slide under test lives in the helpers chapter. `helpers-only` loads
+ * that chapter without the classics/intro slides: about 1600 DOM elements
+ * instead of ~4000, which is what made `goto` + deck ready exceed the 30 s
+ * test timeout under CPU load on Firefox (#189). Slides are found by id, so
+ * nothing depends on the slides left out.
+ */
+const DECK_URL = '/index.html?data-type=helpers-only';
+
 test.describe('issue #89: full-center image centering', () => {
     test('div variant: <div class="full-center"><img></div>', async ({
         page,
     }) => {
-        await page.goto('/index.html');
+        await page.goto(DECK_URL);
         await gotoSlideById(page, 'full-center-div');
 
         const slide = await rectOf(
@@ -201,7 +210,7 @@ test.describe('issue #89: full-center image centering', () => {
     test('slide variant: <!-- .slide: class="full-center" --> + lone image', async ({
         page,
     }) => {
-        await page.goto('/index.html');
+        await page.goto(DECK_URL);
         await gotoSlideById(page, 'full-center-slide');
 
         const slide = await rectOf(
@@ -225,7 +234,7 @@ test.describe('issue #89: full-center image centering', () => {
     test("img variant: ![](img 'full-center'), small image", async ({
         page,
     }) => {
-        await page.goto('/index.html');
+        await page.goto(DECK_URL);
         await gotoSlideById(page, 'full-center-img');
 
         const slide = await rectOf(
@@ -249,7 +258,7 @@ test.describe('issue #89: full-center image centering', () => {
     test("img variant: ![](img 'full-center'), large landscape image is capped", async ({
         page,
     }) => {
-        await page.goto('/index.html');
+        await page.goto(DECK_URL);
         await gotoSlideById(page, 'full-center-img-landscape');
 
         const slide = await rectOf(
@@ -268,7 +277,7 @@ test.describe('issue #89: full-center image centering', () => {
     test("img variant: ![](img 'full-center'), large portrait image is capped", async ({
         page,
     }) => {
-        await page.goto('/index.html');
+        await page.goto(DECK_URL);
         await gotoSlideById(page, 'full-center-img-portrait');
 
         const slide = await rectOf(
@@ -290,7 +299,7 @@ test.describe('issue #89: full-center image centering', () => {
     test('QR code variant: non-regression, `tc-qrcode h-500 full-center`', async ({
         page,
     }) => {
-        await page.goto('/index.html');
+        await page.goto(DECK_URL);
         await gotoSlideById(page, 'full-center-qrcode');
 
         const slide = await rectOf(
