@@ -1,10 +1,9 @@
 import { type Page, expect, test } from '@playwright/test';
 import http, { type Server } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
+import { useHelpersOnlyDeck, waitForDeckReady } from './helpers';
 import { type AddressInfo } from 'node:net';
 import path from 'node:path';
-
-import { useHelpersOnlyDeck, waitForDeckReady } from './helpers';
 
 /**
  * Mermaid diagrams (#92), end to end on the real demo and on two small
