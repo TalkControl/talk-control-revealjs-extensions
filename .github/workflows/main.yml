@@ -33,25 +33,21 @@ jobs:
         run: npm run build
       - name: Contract Tests
         run: npm run test:contract
-      - name: Install Chromium (accessibility scan only)
-        # The e2e below stay disabled (#195); the scan only needs Chromium.
-        run: npx playwright install --with-deps chromium
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps chromium firefox webkit
       - name: Accessibility scan (strict)
         # `prea11y` rebuilds and prepares the demo; fails only on a violation
         # missing from a11y-baseline.json (see AGENTS.md).
         run: npm run a11y -- --strict
-      # TODO(#195): enable the Playwright e2e on main (the a11y scan above is not the e2e suite)
-      # - name: Install Playwright Browsers
-      #   run: npx playwright install --with-deps
-      # - name: Run Playwright tests
-      #   run: npm run e2e
-      # - name: Keep test report
-      #   uses: actions/upload-artifact@v4
-      #   if: always()
-      #   with:
-      #     name: playwright-report
-      #     path: playwright-report/
-      #     retention-days: 30
+      - name: Run Playwright tests
+        run: npm run e2e
+      - name: Keep test report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30
       - name: Create release
         if: always()
         env:
