@@ -9,6 +9,18 @@ import path from 'node:path';
 
 const PAGES = ['index.html', 'cards.html', 'mermaid-theming.html'];
 
+/**
+ * Each page links a Google Fonts stylesheet, which blocks the `load` event
+ * `page.goto` waits for. The pages under test do not depend on those fonts:
+ * answer the request locally so the test needs no network and `goto` no longer
+ * waits on a remote server (#189).
+ */
+test.beforeEach(async ({ page }) => {
+    await page.route('https://fonts.googleapis.com/**', (route) =>
+        route.fulfill({ contentType: 'text/css', body: '' })
+    );
+});
+
 function trackErrors(page: Page): string[] {
     const errors: string[] = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));

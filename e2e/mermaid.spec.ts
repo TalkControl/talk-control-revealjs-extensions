@@ -1,16 +1,18 @@
 import { type Page, expect, test } from '@playwright/test';
 import http, { type Server } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
+import { useHelpersOnlyDeck, waitForDeckReady } from './helpers';
 import { type AddressInfo } from 'node:net';
 import path from 'node:path';
-
-import { waitForDeckReady } from './helpers';
 
 /**
  * Mermaid diagrams (#92), end to end on the real demo and on two small
  * fixtures (UMD build, deck hosted under a nested path).
  */
 
+// The two demo describes load the helpers chapter alone (`useHelpersOnlyDeck`):
+// the full deck made `goto` + deck ready exceed the 30 s timeout under CPU
+// load on Firefox (#189).
 const FIGURE = '.reveal .slides figure[data-tc-mermaid]';
 // Diagrams of the demo (helpers/60_mermaid.md).
 const DIAGRAMS = 5;
@@ -35,6 +37,10 @@ function trackMermaidRequests(page: Page): string[] {
 }
 
 test.describe('in the demo', () => {
+    test.beforeEach(async ({ page }) => {
+        await useHelpersOnlyDeck(page);
+    });
+
     test('renders every diagram as an SVG, with no console error', async ({
         page,
     }) => {
@@ -166,6 +172,8 @@ test.describe('in the demo', () => {
     test('a deck without a diagram never requests Mermaid', async ({
         page,
     }) => {
+        // The real `tools` deck, not the helpers-only one.
+        await page.unroute('**/scripts/slides.js');
         const requests = trackMermaidRequests(page);
         await page.goto('/index.html?data-type=tools');
         await waitForDeckReady(page);
@@ -246,6 +254,7 @@ test.describe('size and zoom', () => {
         svg.evaluate((el) => (el as SVGSVGElement).getScreenCTM()!.a);
 
     test.beforeEach(async ({ page }) => {
+        await useHelpersOnlyDeck(page);
         await page.goto('/index.html?data-type=helpers');
         await waitForDeckReady(page);
         await allRendered(page, DIAGRAMS);

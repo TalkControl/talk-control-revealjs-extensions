@@ -1,6 +1,6 @@
 import { type Locator, type Page, expect, test } from '@playwright/test';
 
-import { gotoSlide, waitForDeckReady } from './helpers';
+import { gotoSlide, useHelpersOnlyDeck, waitForDeckReady } from './helpers';
 
 /**
  * Issue #89: `full-center` does not render consistently on Firefox.
@@ -173,7 +173,12 @@ function scaleFactorFor(slide: Rect, logicalSlideHeight: number): number {
 
 const LOGICAL_SLIDE_HEIGHT = 1080;
 
+// Every slide under test lives in the helpers chapter: load it alone (#189).
 test.describe('issue #89: full-center image centering', () => {
+    test.beforeEach(async ({ page }) => {
+        await useHelpersOnlyDeck(page);
+    });
+
     test('div variant: <div class="full-center"><img></div>', async ({
         page,
     }) => {
