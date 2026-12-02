@@ -63,7 +63,7 @@ The demo in the default, dark and `sample` themes and `?print-pdf` are covered o
 
 `e2e/dev-server-log.spec.ts` starts its own Vite server (same config as `npm run start`), loads the demo and the prototype pages, and fails on any warning or error the server printed (for example `Failed to load source map for …`, the trace of #160). Messages that are not about the demo are listed, with a reason, in `TOLERATED`: keep that list short.
 
-CI runs `lint` → `prettier` → `agents:check` → `test:run` → `build` → `test:contract` → `a11y` (`npm run a11y -- --strict`, Chromium only, about 6 s; in `main.yml` Chromium is installed for this step alone) → `e2e` on every push to `main` and every PR, plus a separate `audit` job (`npm run audit:prod`, see below). The `a11y` step fails only for a violation absent from `a11y-baseline.json`.
+CI runs `lint` → `prettier` → `agents:check` → `test:run` → `build` → `test:contract` → `a11y` (`npm run a11y -- --strict`, Chromium only, about 6 s) → `e2e` on every push to `main` and every PR, plus a separate `audit` job (`npm run audit:prod`, see below). The `a11y` step fails only for a violation absent from `a11y-baseline.json`.
 
 ### Dependency audit (`audit:prod`)
 
