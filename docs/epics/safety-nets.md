@@ -17,7 +17,7 @@ Automatic checks and a complete, accessible demo, so that the manual part stays 
 | #192  | Install of the packed package in a blank project, ESM and UMD (`e2e/packed-install.spec.ts`)                 | done      | #197             | none                                                          |
 | #193  | WebKit (Safari) in Playwright and in the CI                                                                  | in review | #198             | merge, then set to `done`; next #195 (after #189)             |
 | #174  | Flaky Firefox test `a11y-tree-shortcuts`: axe analysis exceeds 30 s under load                               | done      | #188             | none                                                          |
-| #189  | Flaky Firefox e2e under load: `full-center`, `mermaid`, `prototypes` exceed 30 s, often on `page.goto`       | in review | (this PR)        | merge, then #195                                              |
+| #189  | Flaky Firefox e2e under load: `full-center`, `mermaid`, `prototypes` exceed 30 s, often on `page.goto`       | in review | #199             | merge, then #195                                              |
 | #177  | Remove downstream theme names from the repository and check it with a contract test                          | todo      |                  | five mentions to fix (see the issue), then the guard test     |
 
 ## Decisions
