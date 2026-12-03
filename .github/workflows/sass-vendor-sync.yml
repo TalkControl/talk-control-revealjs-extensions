@@ -1,0 +1,60 @@
+# Keeps the vendored Sass (src/scss/theme/vendor) in sync on dependency bumps
+# opened by Dependabot (#70). When reveal.js or highlight.js changes, the
+# copies drift: this job runs `npm run sass:vendor-sync` and pushes the result
+# to the PR branch, so a maintainer only has to review the diff.
+#
+# The push must use a token that triggers workflows (a push made with the
+# default GITHUB_TOKEN does not start the PR checks again). Create the secret
+# VENDOR_SYNC_TOKEN (a fine-grained PAT with "Contents: write", or a GitHub App
+# token) in Settings > Secrets > Dependabot. Without it the job only warns.
+name: Sass vendor sync
+on:
+  pull_request:
+    paths:
+      - package.json
+      - package-lock.json
+
+jobs:
+  sync:
+    if: github.actor == 'dependabot[bot]'
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check the token
+        id: token
+        env:
+          TOKEN: ${{ secrets.VENDOR_SYNC_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::Secret VENDOR_SYNC_TOKEN missing (Dependabot secrets): run 'npm run sass:vendor-sync' by hand if sass:vendor-check fails."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.present == 'true'
+        with:
+          ref: ${{ github.head_ref }}
+          token: ${{ secrets.VENDOR_SYNC_TOKEN }}
+      - uses: actions/setup-node@v4
+        if: steps.token.outputs.present == 'true'
+        with:
+          node-version-file: .nvmrc
+      - name: Install dependencies
+        if: steps.token.outputs.present == 'true'
+        run: npm ci --ignore-scripts
+      - name: Sync and push when the copies drifted
+        if: steps.token.outputs.present == 'true'
+        run: |
+          if npm run --silent sass:vendor-check; then
+            echo "Vendored Sass already in sync."
+            exit 0
+          fi
+          npm run sass:vendor-sync
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/scss/theme/vendor
+          git commit -m "chore(scss): sync the vendored Sass (#70)"
+          git push

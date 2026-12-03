@@ -178,7 +178,7 @@ LitHTML web components:
 
 `src/scss/index.scss` is the **Sass entry point** (module system: `@forward` / `@use`, no `@import`). Sass is only a facade: the `!default` variables of `theme/_config.scss` pre-fill `:root { --r-* }` (`theme/_reveal-settings.scss`) and `:root { --tc-* }` (`theme/_tokens.scss`); components only read `var(--…)`. Names are kebab-case, `$x-y` ↔ `--r-x-y` and `$tc-x-y` ↔ `--tc-x-y`. Only `_reveal-settings.scss` and `_tokens.scss` read the configuration. The CSS order of the `@use` list in `index.scss` is a contract (`src/scss/index.spec.ts`, `tests/contract`).
 
-`src/scss/theme/vendor/` holds verbatim copies of the reveal.js 6 theme template and the highlight.js a11y themes, so the entry compiles in a consumer project without `loadPaths` (reveal.js does not export its Sass). Never edit them: `npm run sass:vendor-sync`.
+`src/scss/theme/vendor/` holds verbatim copies of the reveal.js 6 theme template and the highlight.js a11y themes, so the entry compiles in a consumer project without `loadPaths` (reveal.js does not export its Sass). Never edit them: `npm run sass:vendor-sync`. On Dependabot bumps of reveal.js / highlight.js, `.github/workflows/sass-vendor-sync.yml` runs it and pushes the result to the PR (needs the Dependabot secret `VENDOR_SYNC_TOKEN`, otherwise it only warns).
 
 `src/index.scss` is the build entry (reveal.css + highlight.js tomorrow + the theme); the compiled output is `dist/talk-control-revealjs-theme.css`.
 
