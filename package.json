@@ -61,6 +61,8 @@
         "release": "tsx scripts/release.ts",
         "agents:sync": "tsx scripts/sync-agents.ts",
         "agents:check": "tsx scripts/sync-agents.ts --check",
+        "sass:vendor-sync": "tsx scripts/sync-sass-vendor.ts",
+        "sass:vendor-check": "tsx scripts/sync-sass-vendor.ts --check",
         "test": "vitest",
         "test:run": "vitest run",
         "test:contract": "vitest run --config vitest.contract.config.ts",

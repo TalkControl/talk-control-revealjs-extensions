@@ -5,3 +5,6 @@ node_modules
 src/marked/__fixtures__/corpus
 src/marked/__snapshots__
 tests/contract/__snapshots__
+
+# Verbatim copies of third-party Sass (see scripts/sync-sass-vendor.ts)
+src/scss/theme/vendor
