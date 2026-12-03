@@ -1,0 +1,37 @@
+// Loads the vendored reveal.js 6 settings with the TalkControl configuration.
+//
+// reveal.js declares its settings with `!default` and emits them as
+// `:root { --r-* }` as soon as the module is loaded: every variable is passed
+// explicitly, otherwise reveal's own defaults (dark theme) would win. This file
+// and `_tokens.scss` are the only ones reading the configuration.
+
+@use 'config';
+@use 'vendor/reveal-template/settings' with (
+    $background: config.$background,
+    $background-color: config.$background-color,
+    $main-font: config.$main-font,
+    $main-font-size: config.$main-font-size,
+    $main-color: config.$main-color,
+    $block-margin: config.$block-margin,
+    $heading-margin: config.$heading-margin,
+    $heading-font: config.$heading-font,
+    $heading-color: config.$heading-color,
+    $heading-line-height: config.$heading-line-height,
+    $heading-letter-spacing: config.$heading-letter-spacing,
+    $heading-text-transform: config.$heading-text-transform,
+    $heading-text-shadow: config.$heading-text-shadow,
+    $heading-font-weight: config.$heading-font-weight,
+    $heading1-text-shadow: config.$heading1-text-shadow,
+    $heading1-size: config.$heading1-size,
+    $heading2-size: config.$heading2-size,
+    $heading3-size: config.$heading3-size,
+    $heading4-size: config.$heading4-size,
+    $code-font: config.$code-font,
+    $link-color: config.$link-color,
+    $link-color-dark: config.$link-color-dark,
+    $link-color-hover: config.$link-color-hover,
+    $selection-background-color: config.$selection-background-color,
+    $selection-color: config.$selection-color,
+    $overlay-element-bg-color: config.$overlay-element-bg-color,
+    $overlay-element-fg-color: config.$overlay-element-fg-color
+);

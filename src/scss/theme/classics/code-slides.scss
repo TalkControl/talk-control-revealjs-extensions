@@ -1,5 +1,7 @@
+@use 'sass:meta';
+
 .with-code {
-    @import '../../../../node_modules/highlight.js/scss/a11y-light.scss';
+    @include meta.load-css('../vendor/highlight/a11y-light');
 }
 
 .reveal .slides *:is(.with-code, .with-code-dark, .with-code-bg-dark) {
@@ -107,7 +109,7 @@
 
 .with-code-dark,
 .with-code-bg-dark {
-    @import '../../../../node_modules/highlight.js/scss/a11y-dark.scss';
+    @include meta.load-css('../vendor/highlight/a11y-dark');
 }
 
 .reveal .backgrounds div.slide-background.with-code-dark {

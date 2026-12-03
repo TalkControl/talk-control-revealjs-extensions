@@ -1,7 +1,7 @@
 // Typed `attr()` type tokens (`$tc-attr-color-type`/`$tc-attr-length-type`),
 // shared with admonition.scss and transitions.scss (see docs/attributes.md
 // and #52/#134 for the full `data-tc-*` attribute story).
-@import './tc-attr-types';
+@use './tc-attr-types' as *;
 
 .reveal .slides section .tc-icons {
     vertical-align: -0.125em; // Little adjustment to align the icon

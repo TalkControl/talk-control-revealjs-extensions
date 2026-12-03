@@ -13,10 +13,7 @@ import path from 'node:path';
  */
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PROPERTIES = path.join(
-    ROOT,
-    'src/scss/theme/talk-control-custom-properties.scss'
-);
+const PROPERTIES = path.join(ROOT, 'src/scss/theme/_tokens.scss');
 const DEMO = path.join(ROOT, 'demo/markdown/01-classics/20_transitions.md');
 
 function transitionVariables(): string[] {

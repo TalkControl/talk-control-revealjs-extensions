@@ -1,5 +1,7 @@
-# Version updates for Mermaid only (#92): it is pinned to an exact version and
+# Version updates for Mermaid (#92): it is pinned to an exact version and
 # vendored into dist/vendor/, so a new release has to be reviewed on purpose.
+# reveal.js and highlight.js (#70) are included because their Sass is vendored
+# (src/scss/theme/vendor): the sass-vendor-sync workflow refreshes the copies.
 # Every other dependency is upgraded by hand, as before.
 version: 2
 updates:
@@ -9,4 +11,6 @@ updates:
           interval: weekly
       allow:
           - dependency-name: mermaid
-      open-pull-requests-limit: 1
+          - dependency-name: reveal.js
+          - dependency-name: highlight.js
+      open-pull-requests-limit: 3

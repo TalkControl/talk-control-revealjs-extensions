@@ -45,7 +45,7 @@ In your css you have to override what you need in `body[data-theme='XXX']` selec
 
 ## Custom properties (CSS Variables)
 
-By default the theme offers you several custom properties to override the main elements of your deck. So you can easily define new values for it in your theme to change for your needs. You can see [here](../src/scss/theme/talk-control-custom-properties.scss) the list of custom properties available.
+By default the theme offers you several custom properties to override the main elements of your deck. So you can easily define new values for it in your theme to change for your needs. You can see [here](../src/scss/theme/_tokens.scss) the list of custom properties available.
 
 ### Light to dark slide changes
 

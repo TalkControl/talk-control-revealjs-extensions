@@ -1,0 +1,121 @@
+/*
+ * All custom properties used in the TalkControl theme.
+ * To override them in your own style, simply override the custom properties
+ * on the body selector or the theme, or configure the matching `$tc-*`
+ * variable when loading the Sass entry point (see `_config.scss`).
+ *
+ * This is the only place where the `$tc-*` variables are read.
+ */
+@use 'sass:meta';
+@use 'config';
+
+// `meta.inspect` keeps the quotes of the grid areas: plain interpolation would
+// unquote the strings and produce an invalid `grid-template-areas`.
+
+:root {
+    //////////////////////////
+    // Properties for globals layouts
+    //////////////////////////
+    --tc-font-size: #{config.$tc-font-size}; // Font size used in slides
+    // heading
+    --tc-heading-color: #{config.$tc-heading-color}; // color of titles in slides
+    --tc-heading-title-font-size: #{config.$tc-heading-title-font-size}; // font size for main title of slide
+    --tc-heading-sub-title-font-size: #{config.$tc-heading-sub-title-font-size}; // font size for sub title in slides
+    --tc-heading-margin-bottom: #{config.$tc-heading-margin-bottom}; // margin bottom bellow title
+    --tc-heading-sub-title-margin-bottom: #{config.$tc-heading-sub-title-margin-bottom}; // margin bottom bellow sub title
+    --tc-heading-sub-title-margin-top: #{config.$tc-heading-sub-title-margin-top}; // margin top of subtitle (used to be negative to reduce space between title and subtitle)
+    --tc-heading-other-headings-font-size: #{config.$tc-heading-other-headings-font-size}; // font size for h1, h2, h3, h4 used in slide outside of title
+    // tables
+    --tc-table-header-bg: #{config.$tc-table-header-bg}; // background color of thead if there is a table
+    --tc-table-header-color: #{config.$tc-table-header-color}; // color of columns in thead if there is a table
+    --tc-table-bg: #{config.$tc-table-bg}; // background color of the rest of table
+    // credits
+    --tc-credits-bg: #{config.$tc-credits-bg};
+    --tc-credits-color: #{config.$tc-credits-color};
+
+    //////////////////////////
+    // Background transition (light <-> dark slide changes)
+    //////////////////////////
+    // Same values as reveal.js uses for the background fade. With the `none`
+    // and `fade` slide transitions the slide content follows this clock, so
+    // light text never shows on a still-light background. Set the duration to
+    // `0s` to get an instant change back.
+    --tc-bg-transition-duration: #{config.$tc-bg-transition-duration};
+    --tc-bg-transition-easing: #{config.$tc-bg-transition-easing};
+
+    //////////////////////////
+    // Properties for transitions slides
+    //////////////////////////
+    --tc-transition-padding-h1: #{config.$tc-transition-padding-h1}; // Area around title
+    --tc-transition-color: #{config.$tc-transition-color}; // Color of title
+    --tc-transition-title-font-size: #{config.$tc-transition-title-font-size}; // Font size of title
+    --tc-transition-sub-title-font-size: #{config.$tc-transition-sub-title-font-size}; // Font size of sub title
+    --tc-transition-display-line: #{config.$tc-transition-display-line}; // style display (block, none) for the underline under title
+    --tc-transition-margin-top: #{config.$tc-transition-margin-top}; // margin top of title (used to position the title in screen)
+    --tc-transition-left-right-mg-top: #{config.$tc-transition-left-right-mg-top}; // margin top of title if using 'left' or 'right' class on slide
+    --tc-transition-top-mg-top: #{config.$tc-transition-top-mg-top}; // margin top of title if using 'top' class on slide
+    --tc-transition-bottom-mg-top: #{config.$tc-transition-bottom-mg-top}; // margin top of title if using 'bottom' class on slide
+    --tc-transition-line-color: #{config.$tc-transition-line-color}; // Color of line under the title
+
+    //////////////////////////
+    // Properties for speakers slides
+    //////////////////////////
+    --tc-speaker-width-img: #{config.$tc-speaker-width-img}; // Width of speaker image
+    --tc-speaker-img-pos: #{config.$tc-speaker-img-pos}; // Position for property object-position -> center/top/bottom/left/right/...
+    --tc-speaker-max-size-badge: #{config.$tc-speaker-max-size-badge}; // Maximu width or height of badge
+    --tc-speaker-max-width-company: #{config.$tc-speaker-max-width-company}; // Maximum width of company logo
+    --tc-speaker-max-height-company: #{config.$tc-speaker-max-height-company}; // Maximum height of company logo
+    --tc-speaker-h1-line-height: #{config.$tc-speaker-h1-line-height}; // Line height of title
+    --tc-speaker-h2-font-size: #{config.$tc-speaker-h2-font-size}; // Font size for rule or job title
+    --tc-speaker-info-font-size: #{config.$tc-speaker-info-font-size}; // Font size for additionnal informations
+    // Grid area
+    --tc-speaker-grid-template-areas: #{meta.inspect(
+            config.$tc-speaker-grid-template-areas
+        )}; // Grid template areas
+    --tc-speaker-grid-template-columns: #{config.$tc-speaker-grid-template-columns}; // Grid template columns
+    --tc-speaker-grid-template-rows: #{config.$tc-speaker-grid-template-rows}; // Grid template rows
+    // special case for slide with two speakers
+    --tc-speaker-two-speakers-max-size-badge: #{config.$tc-speaker-two-speakers-max-size-badge}; // Maximum width or height of badge for 2 speakers
+    --tc-speaker-two-speakers-max-width-company: #{config.$tc-speaker-two-speakers-max-width-company}; // Maximum width of company logo for 2 speakers
+    --tc-speaker-two-speakers-max-height-company: #{config.$tc-speaker-two-speakers-max-height-company}; // Maximum height of company logo for 2 speakers
+    --tc-speaker-two-speakers-grid-template-areas: #{meta.inspect(
+            config.$tc-speaker-two-speakers-grid-template-areas
+        )}; // Grid template areas for 2 speakers
+    --tc-speaker-two-speakers-grid-template-columns: #{config.$tc-speaker-two-speakers-grid-template-columns}; // Grid template columns for 2 speakers
+    --tc-speaker-two-speakers-grid-template-rows: #{config.$tc-speaker-two-speakers-grid-template-rows}; // Grid template rows for 2 speakers
+
+    //////////////////////////
+    // Properties for code slides
+    //////////////////////////
+    // big code
+    --tc-big-code-font-size: #{config.$tc-big-code-font-size}; // Font size for big code
+    --tc-big-code-line-height: #{config.$tc-big-code-line-height}; // Line height for big code
+    // medium code
+    --tc-medium-code-font-size: #{config.$tc-medium-code-font-size}; // Font size for medium code
+    --tc-medium-code-line-height: #{config.$tc-medium-code-line-height}; // Line height for medium code
+    --tc-code-max-lines: #{config.$tc-code-max-lines}; // Maximum number of lines for code
+    --tc-code-reserved-height: #{config.$tc-code-reserved-height}; // Vertical space (px, slide scale) kept for title/margins around the code block, subtracted from --slide-height
+    --tc-code-font-size: #{config.$tc-code-font-size}; // Font size applied to code
+    --tc-code-line-height: #{config.$tc-code-line-height}; // Line height applied to code
+    --tc-code-dark-background: #{config.$tc-code-dark-background}; // Background color for code in dark mode
+
+    //////////////////////////
+    // Properties for icons
+    //////////////////////////
+    --tc-icon-color: #{config.$tc-icon-color};
+    --tc-icon-size: #{config.$tc-icon-size};
+
+    //////////////////////////
+    // Properties for quote slides
+    //////////////////////////
+    --tc-quote-slide-bg-color: #{config.$tc-quote-slide-bg-color}; // Background color of the slide
+    --tc-quote-bg-color: #{config.$tc-quote-bg-color}; // Background color of the blockquote area
+    --tc-quote-color: #{config.$tc-quote-color}; // Color of the text for the entire slide
+
+    //////////////////////////
+    // Properties for quote slides
+    //////////////////////////
+    --tc-multiple-col-heading-color: #{config.$tc-multiple-col-heading-color};
+    --tc-multiple-col-color: #{config.$tc-multiple-col-color};
+    --tc-multiple-col-link-color: #{config.$tc-multiple-col-link-color};
+}

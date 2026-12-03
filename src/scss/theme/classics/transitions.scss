@@ -1,7 +1,7 @@
 // Typed `attr()` type tokens (`$tc-attr-color-type`/`$tc-attr-length-type`),
 // shared with icons.scss and admonition.scss (see docs/attributes.md and
 // #52/#134 for the full `data-tc-*` attribute story).
-@import '../helpers/tc-attr-types';
+@use '../helpers/tc-attr-types' as *;
 
 .reveal .slides section:not(.stack)[class*='transition'],
 .reveal .slides section:not(.stack).first-slide {

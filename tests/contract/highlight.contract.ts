@@ -139,10 +139,13 @@ describe('dist/highlight contract', () => {
         // the CSS as a data URI instead of a broken `url(scss/...)` path.
         // Refreshed for #9: the background transition custom properties and
         // the content transition that follows them.
+        // Refreshed for #70: the main color tokens (and the print quote
+        // glyph) derive from `var(--r-main-color)` instead of freezing the Sass
+        // value, and the minifier reorders one declaration of that print rule.
         const css = fs.readFileSync(MAIN_CSS);
         const hash = createHash('sha256').update(css).digest('hex');
         expect(hash).toBe(
-            'b7f4cb67534346503fc2895b24d46105990e387c55f8654980851371f2907327'
+            '9425fa34cc11779bb1cd28ad2f13554e135c569dabbb7f3981982a77df35b5e9'
         );
     });
 });

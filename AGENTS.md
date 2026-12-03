@@ -46,6 +46,8 @@ npm run lint         # ESLint
 npm run lint:fix     # ESLint with auto-fix
 npm run prettier     # Check formatting
 npm run prettier:fix # Fix formatting
+npm run sass:vendor-sync  # Re-copy the vendored third-party Sass (after a reveal.js / highlight.js bump)
+npm run sass:vendor-check # Verify the vendored Sass is in sync (CI)
 ```
 
 Run a single test file: `npx vitest run src/addons/tc-copy-clipboard.spec.ts`
@@ -63,7 +65,7 @@ The demo in the default, dark and `sample` themes and `?print-pdf` are covered o
 
 `e2e/dev-server-log.spec.ts` starts its own Vite server (same config as `npm run start`), loads the demo and the prototype pages, and fails on any warning or error the server printed (for example `Failed to load source map for …`, the trace of #160). Messages that are not about the demo are listed, with a reason, in `TOLERATED`: keep that list short.
 
-CI runs `lint` → `prettier` → `agents:check` → `test:run` → `build` → `test:contract` → `a11y` (`npm run a11y -- --strict`, Chromium only, about 6 s) → `e2e` on every push to `main` and every PR, plus a separate `audit` job (`npm run audit:prod`, see below). The `a11y` step fails only for a violation absent from `a11y-baseline.json`.
+CI runs `lint` → `prettier` → `agents:check` → `sass:vendor-check` → `test:run` → `build` → `test:contract` → `a11y` (`npm run a11y -- --strict`, Chromium only, about 6 s) → `e2e` on every push to `main` and every PR, plus a separate `audit` job (`npm run audit:prod`, see below). The `a11y` step fails only for a violation absent from `a11y-baseline.json`.
 
 ### Dependency audit (`audit:prod`)
 
@@ -172,9 +174,13 @@ LitHTML web components:
 
 `feather-icons-pack`, `font-awesome-pack`, `material-symbols-pack` each export a `MarkedTcIconsOptions` object ready to pass as `tcMarkedOptions.fontIcons[n]`.
 
-### SCSS (`src/scss/theme/`)
+### SCSS (`src/scss/`)
 
-SCSS theme variables and component styles. `src/index.scss` imports reveal.js base CSS, a highlight.js theme, and the TalkControl SCSS tree. The compiled output is `dist/talk-control-revealjs-theme.css`.
+`src/scss/index.scss` is the **Sass entry point** (module system: `@forward` / `@use`, no `@import`). Sass is only a facade: the `!default` variables of `theme/_config.scss` pre-fill `:root { --r-* }` (`theme/_reveal-settings.scss`) and `:root { --tc-* }` (`theme/_tokens.scss`); components only read `var(--…)`. Names are kebab-case, `$x-y` ↔ `--r-x-y` and `$tc-x-y` ↔ `--tc-x-y`. Only `_reveal-settings.scss` and `_tokens.scss` read the configuration. The CSS order of the `@use` list in `index.scss` is a contract (`src/scss/index.spec.ts`, `tests/contract`).
+
+`src/scss/theme/vendor/` holds verbatim copies of the reveal.js 6 theme template and the highlight.js a11y themes, so the entry compiles in a consumer project without `loadPaths` (reveal.js does not export its Sass). Never edit them: `npm run sass:vendor-sync`. On Dependabot bumps of reveal.js / highlight.js, `.github/workflows/sass-vendor-sync.yml` runs it and pushes the result to the PR (needs the Dependabot secret `VENDOR_SYNC_TOKEN`, otherwise it only warns).
+
+`src/index.scss` is the build entry (reveal.css + highlight.js tomorrow + the theme); the compiled output is `dist/talk-control-revealjs-theme.css`.
 
 ### Demo loop (`demo/`)
 
