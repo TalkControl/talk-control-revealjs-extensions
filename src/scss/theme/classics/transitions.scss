@@ -210,3 +210,24 @@
         height: 100vw;
     }
 }
+
+// Light <-> dark slide changes (#9): the background fades for 800 ms whatever
+// the slide transition, while the content of a `none` slide switched at once
+// (light text on a still-light background for ~300 ms) and a `fade` slide
+// finished 300 ms early. Content and background now share one clock. Same
+// selectors as reveal.js, declared after it, so no `!important`.
+.reveal .backgrounds .slide-background {
+    transition: all var(--tc-bg-transition-duration)
+        var(--tc-bg-transition-easing);
+}
+
+.reveal .slides section[data-transition='none'],
+.reveal.none .slides section:not([data-transition]),
+.reveal .slides section[data-transition='fade'],
+.reveal.fade .slides section:not([data-transition]),
+.reveal.fade .slides > section > section:not([data-transition]) {
+    transition:
+        opacity var(--tc-bg-transition-duration) var(--tc-bg-transition-easing),
+        visibility var(--tc-bg-transition-duration)
+            var(--tc-bg-transition-easing);
+}
