@@ -94,7 +94,7 @@ body {
 
 ### Change the sizes
 
-There are custom properties defined to fix the size of your code. You can look at the code section [here](../src/scss/theme/talk-control-custom-properties.scss)
+There are custom properties defined to fix the size of your code. You can look at the code section [here](../src/scss/theme/_tokens.scss)
 
 ## Displaying more lines on screen
 

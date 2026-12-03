@@ -3,11 +3,9 @@
 // every `--tc-*` group that reads a `data-tc-*` attribute via typed `attr()`
 // (icons, admonitions, transitions - see docs/attributes.md and #52/#134).
 //
-// Plain legacy `@import` (not `@use`): safe to import this partial from
-// several files, including ones compiled standalone (e.g. admonition.scss,
-// compiled directly by admonition.spec.ts) - Sass resolves `@import` paths
-// relative to the importing file either way, and re-declaring the same
-// variable value is a no-op.
+// Loaded with `@use '…/tc-attr-types' as *`: safe to load from several files,
+// including ones compiled standalone (e.g. admonition.scss, compiled directly
+// by admonition.spec.ts), the module being evaluated once per compilation.
 @use 'sass:string';
 
 $tc-attr-color-type: string.unquote('<color>');

@@ -1,6 +1,6 @@
 /**
- * Contract: compiling the theme SCSS emits no Sass deprecation warning other
- * than the ones explicitly tolerated in `SILENCED_SASS_DEPRECATIONS`.
+ * Contract: compiling the theme SCSS emits no Sass warning at all (nothing
+ * is silenced: `@import` was migrated to `@use`, #70).
  *
  * Compiles `src/index.scss` with the Sass API (verbose: Sass otherwise
  * truncates repeated warnings) using the same silenced list as
@@ -14,7 +14,6 @@ import {
 } from '../../scripts/utils/highlight-themes.utils';
 import { describe, expect, it } from 'vitest';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { SILENCED_SASS_DEPRECATIONS } from '../../scripts/utils/sass.utils';
 import path from 'node:path';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -35,17 +34,24 @@ function collect(compile: (logger: sass.Logger) => void): string[] {
 }
 
 describe('sass warnings contract', () => {
-    it('compiles src/index.scss without any non-tolerated warning', () => {
+    it('compiles src/index.scss without any warning', () => {
         const warnings = collect((logger) =>
             sass.compile(path.join(ROOT, 'src', 'index.scss'), {
                 verbose: true,
-                silenceDeprecations: [...SILENCED_SASS_DEPRECATIONS],
-                // Vite resolves root-absolute `/node_modules/...` imports.
+                // Vite resolves `reveal.js/reveal.css` (an `exports` alias of
+                // `dist/reveal.css`) and highlight.js by package name; plain
+                // Sass needs the equivalent.
+                loadPaths: [path.join(ROOT, 'node_modules')],
                 importers: [
                     {
                         findFileUrl: (url) =>
-                            url.startsWith('/node_modules/')
-                                ? pathToFileURL(path.join(ROOT, url))
+                            url === 'reveal.js/reveal.css'
+                                ? pathToFileURL(
+                                      path.join(
+                                          ROOT,
+                                          'node_modules/reveal.js/dist/reveal.css'
+                                      )
+                                  )
                                 : null,
                     },
                 ],
