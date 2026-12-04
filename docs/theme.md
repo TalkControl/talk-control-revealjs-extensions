@@ -89,6 +89,8 @@ CSS cannot compute a contrast, so keeping the text readable is up to you when yo
 - `--tc-<name>-contrast` on `--tc-<name>`: **4.5:1** (1.4.3, text).
 - `--tc-<name>-edge` on the slide background (`--r-background-color`): **3:1** (1.4.11, non-text). When the fill itself is too close to the slide background, use the main text color as edge.
 
+The demo shows the whole palette in a diagram (Mermaid chapter, slide "See the whole palette in a diagram"), on the default, dark and `sample` themes. Mermaid's `classDef` cannot hold `var()`, so the demo paints the nodes with `demo/demo.css` for now.
+
 The shipped palette is checked by an automatic test (`src/scss/theme/palette.spec.ts`) for the default theme and for the dark and `sample` themes of the demo. To check your own, use `contrastRatio` of `scripts/utils/contrast.utils.ts` or any WCAG contrast checker.
 
 ### RevealJS custom properties
