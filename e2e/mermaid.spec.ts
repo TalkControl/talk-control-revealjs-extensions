@@ -15,7 +15,7 @@ import path from 'node:path';
 // load on Firefox (#189).
 const FIGURE = '.reveal .slides figure[data-tc-mermaid]';
 // Diagrams of the demo (helpers/60_mermaid.md).
-const DIAGRAMS = 5;
+const DIAGRAMS = 6;
 const MERMAID_REQUEST = /\/vendor\/mermaid\//;
 // Mermaid is split in many chunks, but only the ones the diagrams need are
 // fetched: stay far below the ~100 files shipped (contract test).

@@ -165,3 +165,79 @@ flowchart LR
 ````
 
 The comment applies to the figure. `class` is replaced, not merged: select `figure[data-tc-mermaid]` in your CSS.
+
+##==##
+
+# See the whole palette in a diagram
+
+The ten palette colors on a delivery path; try `?data-theme=dark` and `?data-theme=sample`.
+
+```mermaid h-600 center
+flowchart LR
+  subgraph Plan["Plan"]
+    direction TB
+    Idea["Idea"]:::tc-primary --> Spec["Spec"]:::tc-info
+    Spec --> Review{"Approved?"}:::tc-highlight
+  end
+  subgraph Build["Build"]
+    direction TB
+    Code["Code"]:::tc-accent --> Test["Test"]:::tc-accent
+    Test -- fails --> Fix["Fix"]:::tc-danger
+    Fix --> Code
+    Test -- passes --> Pack["Package"]:::tc-success
+  end
+  subgraph Ship["Ship"]
+    direction TB
+    Stage["Staging"]:::tc-muted --> Prod["Production"]:::tc-dark
+    Prod --> Docs["Docs"]:::tc-light
+  end
+  Review -- yes --> Code
+  Review -- no --> Idea
+  Pack -- release --> Stage
+  subgraph Key["Palette"]
+    direction LR
+    K1["primary"]:::tc-primary ~~~ K2["accent"]:::tc-accent ~~~ K3["info"]:::tc-info ~~~ K4["success"]:::tc-success ~~~ K5["warning"]:::tc-warning
+    K6["danger"]:::tc-danger ~~~ K7["muted"]:::tc-muted ~~~ K8["highlight"]:::tc-highlight ~~~ K9["dark"]:::tc-dark ~~~ K10["light"]:::tc-light
+  end
+```
+
+##--##
+
+<!-- .slide: class="with-code" -->
+
+# Code to produce / Markdown
+
+````markdown
+# See the whole palette in a diagram
+
+```mermaid h-600 center
+flowchart LR
+  subgraph Plan["Plan"]
+    direction TB
+    Idea["Idea"]:::tc-primary --> Spec["Spec"]:::tc-info
+    Spec --> Review{"Approved?"}:::tc-highlight
+  end
+  subgraph Build["Build"]
+    direction TB
+    Code["Code"]:::tc-accent --> Test["Test"]:::tc-accent
+    Test -- fails --> Fix["Fix"]:::tc-danger
+    Fix --> Code
+    Test -- passes --> Pack["Package"]:::tc-success
+  end
+  subgraph Ship["Ship"]
+    direction TB
+    Stage["Staging"]:::tc-muted --> Prod["Production"]:::tc-dark
+    Prod --> Docs["Docs"]:::tc-light
+  end
+  Review -- yes --> Code
+  Review -- no --> Idea
+  Pack -- release --> Stage
+  subgraph Key["Palette"]
+    direction LR
+    K1["primary"]:::tc-primary ~~~ K2["accent"]:::tc-accent ~~~ K3["info"]:::tc-info ~~~ K4["success"]:::tc-success ~~~ K5["warning"]:::tc-warning
+    K6["danger"]:::tc-danger ~~~ K7["muted"]:::tc-muted ~~~ K8["highlight"]:::tc-highlight ~~~ K9["dark"]:::tc-dark ~~~ K10["light"]:::tc-light
+  end
+```
+````
+
+`:::tc-<name>` puts a class on a node, and the demo stylesheet (`demo/demo.css`) paints it with the three custom properties of that palette color (Mermaid's `classDef` cannot hold `var()`). The library does not do it yet: a later change will.

@@ -7,3 +7,160 @@ html {
         color: red;
     }
 }
+
+/* Palette demo (#162): paints the nodes of the `60_mermaid.md` palette diagram.
+   Mermaid's `classDef` cannot hold `var()`, so the classes are styled here. */
+.reveal
+    figure[data-tc-mermaid]
+    .node.tc-primary
+    :is(rect, polygon, circle, path) {
+    fill: var(--tc-primary) !important;
+    stroke: var(--tc-primary-edge) !important;
+    stroke-width: 2px !important;
+}
+.reveal
+    figure[data-tc-mermaid]
+    .node.tc-primary
+    :is(.nodeLabel, .nodeLabel p, span) {
+    color: var(--tc-primary-contrast) !important;
+    fill: var(--tc-primary-contrast) !important;
+    font-weight: 700;
+}
+.reveal
+    figure[data-tc-mermaid]
+    .node.tc-accent
+    :is(rect, polygon, circle, path) {
+    fill: var(--tc-accent) !important;
+    stroke: var(--tc-accent-edge) !important;
+    stroke-width: 2px !important;
+}
+.reveal
+    figure[data-tc-mermaid]
+    .node.tc-accent
+    :is(.nodeLabel, .nodeLabel p, span) {
+    color: var(--tc-accent-contrast) !important;
+    fill: var(--tc-accent-contrast) !important;
+    font-weight: 700;
+}
+.reveal figure[data-tc-mermaid] .node.tc-info :is(rect, polygon, circle, path) {
+    fill: var(--tc-info) !important;
+    stroke: var(--tc-info-edge) !important;
+    stroke-width: 2px !important;
+}
+.reveal
+    figure[data-tc-mermaid]
+    .node.tc-info
+    :is(.nodeLabel, .nodeLabel p, span) {
+    color: var(--tc-info-contrast) !important;
+    fill: var(--tc-info-contrast) !important;
+    font-weight: 700;
+}
+.reveal
+    figure[data-tc-mermaid]
+    .node.tc-success
+    :is(rect, polygon, circle, path) {
+    fill: var(--tc-success) !important;
+    stroke: var(--tc-success-edge) !important;
+    stroke-width: 2px !important;
+}
+.reveal
+    figure[data-tc-mermaid]
+    .node.tc-success
+    :is(.nodeLabel, .nodeLabel p, span) {
+    color: var(--tc-success-contrast) !important;
+    fill: var(--tc-success-contrast) !important;
+    font-weight: 700;
+}
+.reveal
+    figure[data-tc-mermaid]
+    .node.tc-warning
+    :is(rect, polygon, circle, path) {
+    fill: var(--tc-warning) !important;
+    stroke: var(--tc-warning-edge) !important;
+    stroke-width: 2px !important;
+}
+.reveal
+    figure[data-tc-mermaid]
+    .node.tc-warning
+    :is(.nodeLabel, .nodeLabel p, span) {
+    color: var(--tc-warning-contrast) !important;
+    fill: var(--tc-warning-contrast) !important;
+    font-weight: 700;
+}
+.reveal
+    figure[data-tc-mermaid]
+    .node.tc-danger
+    :is(rect, polygon, circle, path) {
+    fill: var(--tc-danger) !important;
+    stroke: var(--tc-danger-edge) !important;
+    stroke-width: 2px !important;
+}
+.reveal
+    figure[data-tc-mermaid]
+    .node.tc-danger
+    :is(.nodeLabel, .nodeLabel p, span) {
+    color: var(--tc-danger-contrast) !important;
+    fill: var(--tc-danger-contrast) !important;
+    font-weight: 700;
+}
+.reveal
+    figure[data-tc-mermaid]
+    .node.tc-muted
+    :is(rect, polygon, circle, path) {
+    fill: var(--tc-muted) !important;
+    stroke: var(--tc-muted-edge) !important;
+    stroke-width: 2px !important;
+}
+.reveal
+    figure[data-tc-mermaid]
+    .node.tc-muted
+    :is(.nodeLabel, .nodeLabel p, span) {
+    color: var(--tc-muted-contrast) !important;
+    fill: var(--tc-muted-contrast) !important;
+    font-weight: 700;
+}
+.reveal
+    figure[data-tc-mermaid]
+    .node.tc-highlight
+    :is(rect, polygon, circle, path) {
+    fill: var(--tc-highlight) !important;
+    stroke: var(--tc-highlight-edge) !important;
+    stroke-width: 2px !important;
+}
+.reveal
+    figure[data-tc-mermaid]
+    .node.tc-highlight
+    :is(.nodeLabel, .nodeLabel p, span) {
+    color: var(--tc-highlight-contrast) !important;
+    fill: var(--tc-highlight-contrast) !important;
+    font-weight: 700;
+}
+.reveal figure[data-tc-mermaid] .node.tc-dark :is(rect, polygon, circle, path) {
+    fill: var(--tc-dark) !important;
+    stroke: var(--tc-dark-edge) !important;
+    stroke-width: 2px !important;
+}
+.reveal
+    figure[data-tc-mermaid]
+    .node.tc-dark
+    :is(.nodeLabel, .nodeLabel p, span) {
+    color: var(--tc-dark-contrast) !important;
+    fill: var(--tc-dark-contrast) !important;
+    font-weight: 700;
+}
+.reveal
+    figure[data-tc-mermaid]
+    .node.tc-light
+    :is(rect, polygon, circle, path) {
+    fill: var(--tc-light) !important;
+    stroke: var(--tc-light-edge) !important;
+    stroke-width: 2px !important;
+}
+.reveal
+    figure[data-tc-mermaid]
+    .node.tc-light
+    :is(.nodeLabel, .nodeLabel p, span) {
+    color: var(--tc-light-contrast) !important;
+    fill: var(--tc-light-contrast) !important;
+    font-weight: 700;
+}
