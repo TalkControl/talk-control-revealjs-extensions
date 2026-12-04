@@ -44,6 +44,9 @@ Talk Control adds numerous out-of-the-box features:
 See [How to](./docs/how-to.md), and [Attributes](./docs/attributes.md) for
 the `data-tc-*` attributes (icon color/size, admonition color).
 
+A Sass project can load the theme and set its variables, see
+[Sass entry point](./docs/sass.md).
+
 ## Development
 
 To contribute to the project, follow these steps:

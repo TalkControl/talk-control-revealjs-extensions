@@ -1,3 +1,5 @@
+@use 'quotes-image';
+
 .reveal {
     .slides section.quote-slide {
         h1,
@@ -26,7 +28,7 @@
     .backgrounds div.slide-background.quote-slide::before {
         content: '';
         position: absolute;
-        background: url('./images/quotes.webp');
+        background: quotes-image.$quotes;
         background-size: contain;
         filter: brightness(0.25);
         top: 150px;

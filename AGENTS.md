@@ -180,6 +180,8 @@ LitHTML web components:
 
 `src/scss/theme/vendor/` holds verbatim copies of the reveal.js 6 theme template and the highlight.js a11y themes, so the entry compiles in a consumer project without `loadPaths` (reveal.js does not export its Sass). Never edit them: `npm run sass:vendor-sync`. On Dependabot bumps of reveal.js / highlight.js, `.github/workflows/sass-vendor-sync.yml` runs it and pushes the result to the PR (needs the Dependabot secret `VENDOR_SYNC_TOKEN`, otherwise it only warns).
 
+`scripts/copy-scss.ts` (run by `postbuild`) ships `src/scss/**/*.scss` to `dist/scss/`, exported as `./scss` only (condition `sass`; the inner files are private, their paths are not an API). Its contract is `tests/contract/dist-scss.contract.ts`, the consumer path (`NodePackageImporter`, `with (...)`) is checked in `e2e/packed-install.spec.ts` (Chromium only). The compiled CSS must hold no relative `url()` (a consumer's CSS would resolve it against its own path): images are inlined (`theme/specifics/_quotes-image.scss`). See `docs/sass.md`.
+
 `src/index.scss` is the build entry (reveal.css + highlight.js tomorrow + the theme); the compiled output is `dist/talk-control-revealjs-theme.css`.
 
 ### Demo loop (`demo/`)

@@ -1,5 +1,7 @@
+import * as sass from 'sass';
 import { type Server, createServer } from 'node:http';
 import { expect, test } from '@playwright/test';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
     mkdir,
     mkdtemp,
@@ -11,7 +13,6 @@ import {
 } from 'node:fs/promises';
 import { type AddressInfo } from 'node:net';
 import { execFile } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -168,6 +169,7 @@ test.describe.configure({ mode: 'serial' });
 
 test.describe('the packed package, installed in a blank project', () => {
     let tmp = '';
+    let project = '';
     let server: Server;
     let origin = '';
     const pages: Record<'esm' | 'umd', string> = { esm: '', umd: '' };
@@ -186,7 +188,7 @@ test.describe('the packed package, installed in a blank project', () => {
             path.join(await realpath(os.tmpdir()), 'tc-packed-install-')
         );
         const packDir = path.join(tmp, 'pack');
-        const project = path.join(tmp, 'project');
+        project = path.join(tmp, 'project');
         await mkdir(packDir);
         await mkdir(project);
 
@@ -362,4 +364,56 @@ test.describe('the packed package, installed in a blank project', () => {
             expect(problems).toEqual([]);
         });
     }
+
+    // #70: the Sass entry point, compiled the way a consumer does it, from the
+    // installed package (`exports` + `NodePackageImporter`, no `loadPaths`).
+    // The result is plain CSS: one browser is enough to read it back.
+    test.describe('Sass entry point', () => {
+        test.skip(
+            ({ browserName }) => browserName !== 'chromium',
+            'Sass is compiled by Node and the CSS read back once: not a per-browser concern'
+        );
+
+        const compileConsumer = (source: string) => {
+            const warnings: string[] = [];
+            const { css } = sass.compileString(source, {
+                url: pathToFileURL(path.join(project, 'consumer.scss')),
+                importers: [new sass.NodePackageImporter(project)],
+                verbose: true,
+                logger: { warn: (message) => warnings.push(message) },
+            });
+            return { css, warnings };
+        };
+
+        test('`@use` of ./scss compiles, configured with `with (...)`', async ({
+            page,
+        }) => {
+            const { css, warnings } = compileConsumer(
+                `@use 'pkg:${PACKAGE}/scss' with ($main-color: rgb(1, 2, 3), $tc-quote-color: rgb(4, 5, 6));`
+            );
+            expect(warnings).toEqual([]);
+
+            await page.setContent(
+                `<style>${css}</style><div class="reveal"><div class="slides"></div></div>`
+            );
+            const read = (name: string) =>
+                page.evaluate(
+                    (property) =>
+                        getComputedStyle(document.documentElement)
+                            .getPropertyValue(property)
+                            .trim(),
+                    name
+                );
+            expect(await read('--r-main-color')).toBe('rgb(1, 2, 3)');
+            expect(await read('--tc-quote-color')).toBe('rgb(4, 5, 6)');
+            // Derived in CSS from the main color: it follows the configuration.
+            expect(await read('--tc-heading-color')).toBe('rgb(1, 2, 3)');
+        });
+
+        test('the inner files are private', () => {
+            expect(() =>
+                compileConsumer(`@use 'pkg:${PACKAGE}/scss/theme/tokens';`)
+            ).toThrow();
+        });
+    });
 });

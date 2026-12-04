@@ -44,6 +44,10 @@
             "import": "./dist/talk-control-revealjs-theme.css",
             "require": "./dist/talk-control-revealjs-theme.css"
         },
+        "./scss": {
+            "sass": "./dist/scss/index.scss",
+            "default": "./dist/scss/index.scss"
+        },
         "./highlight/*": "./dist/highlight/*.css"
     },
     "scripts": {
@@ -53,7 +57,7 @@
         "preview": "npm run start",
         "prestart": "npm run _prepare-demo",
         "start": "parallelshell \"npm run _serve\" \"npm run _build-watch\"",
-        "postbuild": "tsx ./scripts/prepare-publish.ts && tsx ./scripts/build-highlight-themes.ts",
+        "postbuild": "tsx ./scripts/prepare-publish.ts && tsx ./scripts/build-highlight-themes.ts && tsx ./scripts/copy-scss.ts",
         "lint": "eslint",
         "lint:fix": "eslint --fix",
         "prettier": "prettier . --check",
