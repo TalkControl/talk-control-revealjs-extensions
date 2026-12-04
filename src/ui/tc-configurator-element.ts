@@ -240,11 +240,20 @@ export class TcConfiguratorElement extends LitElement {
     }
 
     private buildConfigurationUrl(): string {
-        const params = new URLSearchParams();
+        // Start from the current query: it may carry reveal options
+        // (`transition`, `show-notes`, `receiver`…) that win over the
+        // session layer, and rebuilding it from scratch would lose them.
+        const params = new URLSearchParams(window.location.search);
 
-        if (this.theme) params.set('data-theme', this.theme);
-        if (this.i18n) params.set('data-lang', this.i18n);
-        if (this.type) params.set('data-type', this.type);
+        const owned: [string, string][] = [
+            ['data-theme', this.theme],
+            ['data-lang', this.i18n],
+            ['data-type', this.type],
+        ];
+        for (const [key, value] of owned) {
+            if (value) params.set(key, value);
+            else params.delete(key);
+        }
 
         const queryString = params.toString();
         return queryString ? `?${queryString}` : '';

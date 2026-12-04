@@ -1,0 +1,87 @@
+import {
+    EDITABLE_REVEAL_KEYS,
+    REVEAL_OPTIONS_META,
+    isValidRevealOptionValue,
+} from './tc-reveal-options-meta';
+import { describe, expect, it } from 'vitest';
+
+const countOf = (group: string) =>
+    REVEAL_OPTIONS_META.filter((m) => m.group === group).length;
+
+describe('REVEAL_OPTIONS_META', () => {
+    it('exposes the 42 editable options (41 + preventIframeAutoFocus)', () => {
+        expect(REVEAL_OPTIONS_META).toHaveLength(42);
+        expect(new Set(REVEAL_OPTIONS_META.map((m) => m.key)).size).toBe(42);
+    });
+
+    it('groups them as planned', () => {
+        expect(countOf('navigation')).toBe(11);
+        expect(countOf('transitions')).toBe(7);
+        expect(countOf('display')).toBe(12);
+        expect(countOf('advanced')).toBe(2);
+        expect(countOf('controls')).toBe(4);
+        expect(countOf('fragments')).toBe(2);
+        expect(countOf('media')).toBe(4); // 3 + preventIframeAutoFocus
+    });
+
+    it.each([
+        'keyboard',
+        'keyboardCondition',
+        'plugins',
+        'dependencies',
+        'pdfMaxPagesPerSlide',
+        'pdfSeparateFragments',
+        'showNotes',
+        'view',
+        'embedded',
+        'hash',
+        'history',
+    ])('never exposes %s', (key) => {
+        expect(EDITABLE_REVEAL_KEYS.has(key)).toBe(false);
+    });
+
+    it('gives every select a non-empty values list and every number sane bounds', () => {
+        for (const meta of REVEAL_OPTIONS_META) {
+            if (meta.control === 'select') {
+                expect(meta.values?.length, meta.key).toBeGreaterThan(0);
+            }
+            if (meta.min !== undefined && meta.max !== undefined) {
+                expect(meta.min, meta.key).toBeLessThan(meta.max);
+            }
+        }
+    });
+
+    it('flags the reveal 6 only entries with since', () => {
+        const meta = REVEAL_OPTIONS_META.find(
+            (m) => m.key === 'preventIframeAutoFocus'
+        );
+        expect(meta?.since).toBe('6.0');
+    });
+});
+
+describe('isValidRevealOptionValue', () => {
+    it('validates booleans', () => {
+        expect(isValidRevealOptionValue('loop', true)).toBe(true);
+        expect(isValidRevealOptionValue('loop', 'true')).toBe(false);
+    });
+    it('validates enum values', () => {
+        expect(isValidRevealOptionValue('transition', 'zoom')).toBe(true);
+        expect(isValidRevealOptionValue('transition', 'bogus')).toBe(false);
+        expect(isValidRevealOptionValue('slideNumber', 'c/t')).toBe(true);
+        expect(isValidRevealOptionValue('slideNumber', false)).toBe(true);
+        expect(isValidRevealOptionValue('controls', 'speaker')).toBe(true);
+        expect(isValidRevealOptionValue('autoPlayMedia', null)).toBe(true);
+    });
+    it('validates numbers and their bounds', () => {
+        expect(isValidRevealOptionValue('margin', 0.1)).toBe(true);
+        expect(isValidRevealOptionValue('margin', 5)).toBe(false);
+        expect(isValidRevealOptionValue('margin', Number.NaN)).toBe(false);
+        expect(isValidRevealOptionValue('autoSlide', false)).toBe(true);
+        expect(isValidRevealOptionValue('autoSlide', 3000)).toBe(true);
+        expect(isValidRevealOptionValue('autoSlide', -1)).toBe(false);
+    });
+    it('rejects keys outside the table', () => {
+        expect(isValidRevealOptionValue('keyboard', false)).toBe(false);
+        expect(isValidRevealOptionValue('nope', 1)).toBe(false);
+    });
+});

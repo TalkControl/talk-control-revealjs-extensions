@@ -151,6 +151,9 @@ export declare interface RevealMarkdownPlugin {
     slidify(): void;
 }
 
+/** Local alias: the public name of the reveal.js options type. */
+export declare type RevealOptions = RevealConfig;
+
 export { RevealPlugin }
 
 export { RevealPluginFactory }
@@ -173,6 +176,12 @@ declare interface TalkControlMarkedOptions {
     admonitionOptions?: TcAdmonitionOptions;
     mermaid?: TcMermaidOptions;
 }
+
+/**
+ * TalkControl defaults for reveal. One single object, used by `init` and
+ * (later) by the "back to the code value" action of the UI.
+ */
+export declare const TC_REVEAL_DEFAULTS: Readonly<RevealOptions>;
 
 /**
  * Options for the admonition marked extension (see `src/marked/marked-tc-admonition.ts`).
@@ -468,7 +477,7 @@ export declare const ThemeInitializer: {
     /**
      * @param {() => Array.<string>} slidesFactory
      */
-    init({ activeCopyClipboard, slidesFactory, tcMarkedOptions, tcI18nOptions, tcCustomBackgroundOptions, tcThemeOptions, defaultSlidesType, slidesRenderer, plugins, }: ThemeInitializerOptions): Promise<void>;
+    init({ activeCopyClipboard, slidesFactory, tcMarkedOptions, tcI18nOptions, tcCustomBackgroundOptions, tcThemeOptions, defaultSlidesType, slidesRenderer, plugins, revealOptions, }: ThemeInitializerOptions): Promise<void>;
 };
 
 /**
@@ -484,6 +493,13 @@ export declare interface ThemeInitializerOptions {
     slidesRenderer?: (element: HTMLElement, slides: SlidePath[]) => RootPart;
     defaultSlidesType?: string;
     plugins?: RevealPluginFactory[];
+    /**
+     * Any reveal.js option. Precedence, weakest first: TalkControl defaults,
+     * this object, `data-*` attributes (`show-notes`, `pdf-*`), the options
+     * saved in the session storage, then the URL query string.
+     * `plugins` is ignored here (use the `plugins` option above).
+     */
+    revealOptions?: RevealOptions;
 }
 
 /**

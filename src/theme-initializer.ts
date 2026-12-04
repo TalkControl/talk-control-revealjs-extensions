@@ -1,5 +1,8 @@
 import { DEFAULT_LANGUAGE, DEFAULT_THEME, DEFAULT_TYPE } from './utils/const';
-import { type RevealConfig, type RevealPluginFactory } from 'reveal.js';
+import {
+    RevealOptions,
+    resolveRevealOptions,
+} from './addons/tc-reveal-options';
 import {
     RevealTalkControlMarkdownPlugin,
     TalkControlMarkedOptions,
@@ -10,6 +13,7 @@ import { TcI18nConfig, i18n } from './addons/tc-i18n';
 import Reveal from 'reveal.js';
 import RevealHighlight from 'reveal.js/plugin/highlight';
 import RevealNotes from 'reveal.js/plugin/notes';
+import type { RevealPluginFactory } from 'reveal.js';
 import RevealTalkControlThemePlugin from './theme-plugin';
 import RevealZoom from 'reveal.js/plugin/zoom';
 
@@ -19,6 +23,7 @@ import { TcThemeOptions } from './addons/tc-theme';
 import { TcUiConfig } from './addons/tc-ui-config';
 import { getShowType } from './addons/tc-data-type';
 import { getSlidesToUse } from './utils/storage-service';
+import { loadRevealOptions } from './utils/reveal-options-storage';
 import { postManageMultiplesColumns } from './addons/tc-multiples-cols';
 
 /**
@@ -53,6 +58,13 @@ export interface ThemeInitializerOptions {
     slidesRenderer?: (element: HTMLElement, slides: SlidePath[]) => RootPart; // Function to render the slides defautl use litHTML
     defaultSlidesType?: string; // Default applied is "on-stage"
     plugins?: RevealPluginFactory[]; // Additionnal RevealJS plugin to add (will be add at the end of the process)
+    /**
+     * Any reveal.js option. Precedence, weakest first: TalkControl defaults,
+     * this object, `data-*` attributes (`show-notes`, `pdf-*`), the options
+     * saved in the session storage, then the URL query string.
+     * `plugins` is ignored here (use the `plugins` option above).
+     */
+    revealOptions?: RevealOptions;
 }
 
 export const ThemeInitializer = {
@@ -69,6 +81,7 @@ export const ThemeInitializer = {
         defaultSlidesType,
         slidesRenderer = defaultSlideRenderer,
         plugins = [],
+        revealOptions = {},
     }: ThemeInitializerOptions) {
         if (!slidesFactory) {
             throw new Error('No slide factory function');
@@ -106,8 +119,7 @@ export const ThemeInitializer = {
         await slidesRenderer(importSlideElement, slideI18n);
 
         // Notes aren't shown by default
-        const { showNotes, pdfMaxPagesPerSlide, pdfSeparateFragments } =
-            checkPdfConfiguration(importSlideElement);
+        const dataLayer = checkPdfConfiguration(importSlideElement);
 
         const talkControlMarkedPlugin = new RevealTalkControlMarkdownPlugin(
             tcMarkedOptions
@@ -141,27 +153,20 @@ export const ThemeInitializer = {
             pluginsToApply.push(...plugins);
         }
 
+        // The URL (last layer) is applied by Reveal.initialize() itself:
+        // never apply the session layer with Reveal.configure() afterwards.
+        const { merged } = resolveRevealOptions({
+            revealOptions,
+            dataLayer,
+            session: loadRevealOptions(),
+            urlKeys: [...new URLSearchParams(window.location.search).keys()],
+        });
+
         // Init the Reveal Engine
         return Reveal.initialize({
-            controls: true,
-            progress: true,
-            history: true,
-            center: false,
-            width: 1920,
-            height: 1080,
-            slideNumber: 'c/t',
-            showSlideNumber: 'speaker',
-            showNotes,
-            pdfMaxPagesPerSlide,
-            pdfSeparateFragments,
+            ...merged,
             plugins: pluginsToApply,
         }).then(() => {
-            Reveal.configure({
-                transition:
-                    (Reveal.getQueryHash()
-                        .transition as RevealConfig['transition']) ?? 'none', // default/cube/page/concave/zoom/linear/fade/none
-            });
-
             postManageMultiplesColumns();
             return;
         });
@@ -194,60 +199,60 @@ function defaultSlideRenderer(
 }
 
 type CheckPdfConfigurationResult = Pick<
-    RevealConfig,
+    RevealOptions,
     'showNotes' | 'pdfMaxPagesPerSlide' | 'pdfSeparateFragments'
 >;
 
 /**
- * Check the pdf configuration to apply it
+ * Check the pdf configuration to apply it. Only the values actually set
+ * (URL or `data-*`) are returned, so that they win over `revealOptions`;
+ * the TalkControl defaults live in `TC_REVEAL_DEFAULTS`.
  * @param {HTMLElement} importSlideElement
- * @returns the configuration variables to apply
+ * @returns the configuration variables set by the page
  */
 function checkPdfConfiguration(
     importSlideElement: HTMLElement
 ): CheckPdfConfigurationResult {
     const urlParams = new URLSearchParams(window.location.search);
 
-    // Notes aren't shown by default
-    // eg. <div class="slides"/>
-    // or  <div class="slides" data-show-notes="any other value" />
-    let showNotes: CheckPdfConfigurationResult['showNotes'] = false;
+    const result: CheckPdfConfigurationResult = {};
+
+    // Notes aren't shown by default (TC_REVEAL_DEFAULTS)
+    // eg. <div class="slides" data-show-notes="any other value" /> => false
     if (urlParams.has('show-notes')) {
         const urlValue = urlParams.get('show-notes');
         importSlideElement.dataset.showNotes = urlValue ?? 'true';
     }
-    if (importSlideElement.dataset.showNotes == 'separate-page') {
-        // eg. <div class="slides" data-show-notes="separate-page"/>
-        // TODO: remove this cast when this cast when this PR will be merged
-        // https://github.com/DefinitelyTyped/DefinitelyTyped/pull/70587
-        showNotes = 'separate-page' as unknown as boolean;
-    } else if (importSlideElement.dataset.showNotes == '') {
-        // eg. <div class="slides" data-show-notes/>
-        showNotes = true;
+    if (importSlideElement.dataset.showNotes !== undefined) {
+        if (importSlideElement.dataset.showNotes == 'separate-page') {
+            // eg. <div class="slides" data-show-notes="separate-page"/>
+            // TODO: remove this cast when this cast when this PR will be merged
+            // https://github.com/DefinitelyTyped/DefinitelyTyped/pull/70587
+            result.showNotes = 'separate-page' as unknown as boolean;
+        } else {
+            // eg. <div class="slides" data-show-notes/>
+            result.showNotes = importSlideElement.dataset.showNotes == '';
+        }
     }
 
-    // No max pages per slide by default
-    // eg. <div class="slides"/>
-    let pdfMaxPagesPerSlide = 1;
+    // eg. <div class="slides" data-pdf-max-pages-per-slide="<number>"/>
     if (urlParams.has('pdf-max-pages-per-slide')) {
         const urlValue = urlParams.get('pdf-max-pages-per-slide');
         importSlideElement.dataset.pdfMaxPagesPerSlide = `${urlValue ? +urlValue : 0}`;
     }
     if (importSlideElement.dataset.pdfMaxPagesPerSlide != null) {
-        // eg. <div class="slides" data-pdf-max-pages-per-slide="<number>"/>
-        pdfMaxPagesPerSlide = +importSlideElement.dataset.pdfMaxPagesPerSlide;
+        result.pdfMaxPagesPerSlide =
+            +importSlideElement.dataset.pdfMaxPagesPerSlide;
     }
 
-    // Fragments are separated by default
-    // eg. <div class="slides"/>
-    let pdfSeparateFragments = true;
+    // Fragments are separated by default (TC_REVEAL_DEFAULTS)
     if (urlParams.has('pdf-dont-separate-fragments')) {
         importSlideElement.dataset.pdfDontSeparateFragments = 'true';
     }
     if (importSlideElement.dataset.pdfDontSeparateFragments == '') {
         // eg. <div class="slides" data-pdf-dont-separate-fragments/>
-        pdfSeparateFragments = false;
+        result.pdfSeparateFragments = false;
     }
 
-    return { showNotes, pdfMaxPagesPerSlide, pdfSeparateFragments };
+    return result;
 }
