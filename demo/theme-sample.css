@@ -119,4 +119,36 @@ body[data-theme='sample'] {
     --tc-quote-slide-bg-color: #92004c; /* Background color of the slide */
     --tc-quote-bg-color: #660035; /* Background color of the blockquote area */
     --tc-quote-color: white; /* Color of the text for the entire slide */
+
+    /* Shared palette: fill, text on the fill, outline */
+    --tc-primary: #7f0202;
+    --tc-primary-contrast: #fff;
+    --tc-primary-edge: #7f0202;
+    --tc-accent: #0a6b4e;
+    --tc-accent-contrast: #fff;
+    --tc-accent-edge: #0a6b4e;
+    --tc-info: #1f5fa8;
+    --tc-info-contrast: #fff;
+    --tc-info-edge: #1f5fa8;
+    --tc-success: #147a52;
+    --tc-success-contrast: #fff;
+    --tc-success-edge: #147a52;
+    --tc-warning: #e0a000;
+    --tc-warning-contrast: #1d1d1d;
+    --tc-warning-edge: #7f0202;
+    --tc-danger: #b02a1e;
+    --tc-danger-contrast: #fff;
+    --tc-danger-edge: #b02a1e;
+    --tc-muted: #4f5963;
+    --tc-muted-contrast: #fff;
+    --tc-muted-edge: #4f5963;
+    --tc-highlight: #ffd93d;
+    --tc-highlight-contrast: #1d1d1d;
+    --tc-highlight-edge: #7f0202;
+    --tc-dark: #1d1d2a;
+    --tc-dark-contrast: #fff;
+    --tc-dark-edge: #1d1d2a;
+    --tc-light: #f4f7f9;
+    --tc-light-contrast: #1d1d1d;
+    --tc-light-edge: #7f0202;
 }

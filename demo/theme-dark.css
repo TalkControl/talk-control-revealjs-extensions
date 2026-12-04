@@ -71,4 +71,36 @@ body[data-theme='dark'] {
         41,
         41
     ); /* Color of the text for the entire slide */
+
+    /* Shared palette: fill, text on the fill, outline */
+    --tc-primary: #ffa3d1;
+    --tc-primary-contrast: #10141a;
+    --tc-primary-edge: #ffa3d1;
+    --tc-accent: #3fc79b;
+    --tc-accent-contrast: #10141a;
+    --tc-accent-edge: #3fc79b;
+    --tc-info: #6cb4ff;
+    --tc-info-contrast: #10141a;
+    --tc-info-edge: #6cb4ff;
+    --tc-success: #4cc38a;
+    --tc-success-contrast: #10141a;
+    --tc-success-edge: #4cc38a;
+    --tc-warning: #f2a900;
+    --tc-warning-contrast: #10141a;
+    --tc-warning-edge: #f2a900;
+    --tc-danger: #ff7a6e;
+    --tc-danger-contrast: #10141a;
+    --tc-danger-edge: #ff7a6e;
+    --tc-muted: #9aa4af;
+    --tc-muted-contrast: #10141a;
+    --tc-muted-edge: #9aa4af;
+    --tc-highlight: #ffd93d;
+    --tc-highlight-contrast: #10141a;
+    --tc-highlight-edge: #ffd93d;
+    --tc-dark: #0d0f12;
+    --tc-dark-contrast: #fff;
+    --tc-dark-edge: #fff;
+    --tc-light: #eef2f5;
+    --tc-light-contrast: #10141a;
+    --tc-light-edge: #eef2f5;
 }

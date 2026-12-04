@@ -202,3 +202,40 @@ $tc-quote-color: white !default; // Color of the text for the entire slide
 $tc-multiple-col-heading-color: var(--tc-heading-color) !default;
 $tc-multiple-col-color: var(--r-main-color) !default;
 $tc-multiple-col-link-color: var(--r-link-color) !default;
+
+//////////////////////////
+// Shared palette (#162): ten colors, each a fill, the text color to put on it
+// and an outline. Text on the fill reaches 4.5:1, the outline 3:1 on the
+// slide background (checked by `theme/palette.spec.ts`). A consumer who
+// changes a fill keeps the text readable by changing its `-contrast` too.
+//////////////////////////
+$tc-primary: #6a1e55 !default;
+$tc-primary-contrast: #fff !default;
+$tc-primary-edge: #6a1e55 !default;
+$tc-accent: #0ab580 !default;
+$tc-accent-contrast: #1d1d1d !default;
+$tc-accent-edge: #1d1d1d !default;
+$tc-info: #1f6fc2 !default;
+$tc-info-contrast: #fff !default;
+$tc-info-edge: #1f6fc2 !default;
+$tc-success: #147a52 !default;
+$tc-success-contrast: #fff !default;
+$tc-success-edge: #147a52 !default;
+$tc-warning: #d98a00 !default;
+$tc-warning-contrast: #1d1d1d !default;
+$tc-warning-edge: #1d1d1d !default;
+$tc-danger: #c0392b !default;
+$tc-danger-contrast: #fff !default;
+$tc-danger-edge: #c0392b !default;
+$tc-muted: #5d6671 !default;
+$tc-muted-contrast: #fff !default;
+$tc-muted-edge: #5d6671 !default;
+$tc-highlight: #ffd93d !default;
+$tc-highlight-contrast: #1d1d1d !default;
+$tc-highlight-edge: #1d1d1d !default;
+$tc-dark: #1d1d2a !default;
+$tc-dark-contrast: #fff !default;
+$tc-dark-edge: #1d1d2a !default;
+$tc-light: #e8edf1 !default;
+$tc-light-contrast: #1d1d1d !default;
+$tc-light-edge: #1d1d1d !default;
