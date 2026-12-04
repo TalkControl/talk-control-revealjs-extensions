@@ -61,7 +61,7 @@ This parameter is also given to slideFactory function of ThemeInitializer. This 
 function formation(showType) {
     return [
         //
-        ...schoolSlides(),
+        ...classicsSlides(),
         ...(!showType || showType === 'on-stage' || showType === 'speakers'
             ? speakerSlides()
             : []),
@@ -90,6 +90,6 @@ You can also use the 'Slide selector' UI to select your slides. To do this, hit 
 
 The selection is stored in session storage so if you reload the page, the selection will be kept. But if you close the window or tab, the selection will be lost.
 
-This UI will let you also configure the theme (institute / school / conf), the language (FR / EN) and the type (presentation / full / ...).
+This UI will let you also configure the theme (default, dark, plus the demo's `sample` example theme), the language (FR / EN) and the type (presentation / full / ...).
 
 ![](./imgs/ui-selector.png)
