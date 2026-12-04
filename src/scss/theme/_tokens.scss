@@ -118,4 +118,38 @@
     --tc-multiple-col-heading-color: #{config.$tc-multiple-col-heading-color};
     --tc-multiple-col-color: #{config.$tc-multiple-col-color};
     --tc-multiple-col-link-color: #{config.$tc-multiple-col-link-color};
+
+    //////////////////////////
+    // Shared palette (fill, text on the fill, outline), see `_config.scss`
+    //////////////////////////
+    --tc-primary: #{config.$tc-primary};
+    --tc-primary-contrast: #{config.$tc-primary-contrast};
+    --tc-primary-edge: #{config.$tc-primary-edge};
+    --tc-accent: #{config.$tc-accent};
+    --tc-accent-contrast: #{config.$tc-accent-contrast};
+    --tc-accent-edge: #{config.$tc-accent-edge};
+    --tc-info: #{config.$tc-info};
+    --tc-info-contrast: #{config.$tc-info-contrast};
+    --tc-info-edge: #{config.$tc-info-edge};
+    --tc-success: #{config.$tc-success};
+    --tc-success-contrast: #{config.$tc-success-contrast};
+    --tc-success-edge: #{config.$tc-success-edge};
+    --tc-warning: #{config.$tc-warning};
+    --tc-warning-contrast: #{config.$tc-warning-contrast};
+    --tc-warning-edge: #{config.$tc-warning-edge};
+    --tc-danger: #{config.$tc-danger};
+    --tc-danger-contrast: #{config.$tc-danger-contrast};
+    --tc-danger-edge: #{config.$tc-danger-edge};
+    --tc-muted: #{config.$tc-muted};
+    --tc-muted-contrast: #{config.$tc-muted-contrast};
+    --tc-muted-edge: #{config.$tc-muted-edge};
+    --tc-highlight: #{config.$tc-highlight};
+    --tc-highlight-contrast: #{config.$tc-highlight-contrast};
+    --tc-highlight-edge: #{config.$tc-highlight-edge};
+    --tc-dark: #{config.$tc-dark};
+    --tc-dark-contrast: #{config.$tc-dark-contrast};
+    --tc-dark-edge: #{config.$tc-dark-edge};
+    --tc-light: #{config.$tc-light};
+    --tc-light-contrast: #{config.$tc-light-contrast};
+    --tc-light-edge: #{config.$tc-light-edge};
 }

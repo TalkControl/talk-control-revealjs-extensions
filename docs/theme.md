@@ -64,6 +64,33 @@ When a light slide is followed by a dark one (or the other way round), reveal.js
 - It applies to every background change (colors, `with-code-dark`, images). `prefers-reduced-motion: reduce` still removes it (see below).
 - Per slide, reveal.js's `data-background-transition` keeps priority.
 
+### Shared palette
+
+Ten colors are shared by the components that need semantic colors (cards, diagrams): `primary`, `accent`, `info`, `success`, `warning`, `danger`, `muted`, `highlight`, `dark` and `light`. Each one is three custom properties:
+
+| Property               | Role                                   |
+| ---------------------- | -------------------------------------- |
+| `--tc-<name>`          | fill (background)                      |
+| `--tc-<name>-contrast` | color of the text put on the fill      |
+| `--tc-<name>-edge`     | outline, drawn on the slide background |
+
+The defaults are readable on the default theme; set them in `body[data-theme='XXX']` (or the matching `$tc-<name>`, `$tc-<name>-contrast` and `$tc-<name>-edge` Sass variables) to follow your own colors.
+
+```css
+body[data-theme='XXX'] {
+    --tc-accent: #0a6b4e;
+    --tc-accent-contrast: #fff;
+    --tc-accent-edge: #0a6b4e;
+}
+```
+
+CSS cannot compute a contrast, so keeping the text readable is up to you when you change a fill. The ratios to reach, from WCAG 2.2:
+
+- `--tc-<name>-contrast` on `--tc-<name>`: **4.5:1** (1.4.3, text).
+- `--tc-<name>-edge` on the slide background (`--r-background-color`): **3:1** (1.4.11, non-text). When the fill itself is too close to the slide background, use the main text color as edge.
+
+The shipped palette is checked by an automatic test (`src/scss/theme/palette.spec.ts`) for the default theme and for the dark and `sample` themes of the demo. To check your own, use `contrastRatio` of `scripts/utils/contrast.utils.ts` or any WCAG contrast checker.
+
 ### RevealJS custom properties
 
 If you want to complete your theming, RevealJS allows you also to customize some aspects of Reveal. You can find the list of RevealJS custom properties [here](https://github.com/hakimel/reveal.js/blob/6.0.2/css/theme/template/settings.scss) (reveal.js 6 exposes every Sass setting of this file as a `--r-*` custom property)

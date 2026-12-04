@@ -144,10 +144,11 @@ describe('dist/highlight contract', () => {
         // value, and the minifier reorders one declaration of that print rule.
         // Refreshed for #35: the CSS is wrapped in cascade layers, and the
         // `display … !important` rules move to `tc.guards`.
+        // Refreshed for #162: the ten shared palette colors (30 `--tc-*` tokens).
         const css = fs.readFileSync(MAIN_CSS);
         const hash = createHash('sha256').update(css).digest('hex');
         expect(hash).toBe(
-            '3ffc37d67da0f708ceef53c8a9b5704d48059a28d1a31fcfef448e8aac76dce7'
+            '0518aab029c0920a3cb4ad5488c1c0e805f448031750ae15c428d364eddb4574'
         );
     });
 });
