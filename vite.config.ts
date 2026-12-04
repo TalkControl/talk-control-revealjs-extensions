@@ -28,8 +28,8 @@ export default defineConfig({
             entry: path.resolve(PROJECT_ROOT, 'src', 'index.ts'),
             name: 'talk-control-revealjs-extensions',
             fileName: 'talk-control-revealjs-extensions',
-            // CSS file name is a contract with downstream themes
-            // (sfeir-school-theme): do not change.
+            // CSS file name is a contract with downstream themes: do not
+            // change.
             cssFileName: 'talk-control-revealjs-theme',
         },
         outDir: path.resolve(PROJECT_ROOT, 'dist'),

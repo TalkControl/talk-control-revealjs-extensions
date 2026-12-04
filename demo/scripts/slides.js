@@ -14,7 +14,7 @@ console.log('Reveal instance', Reveal);
 window.Reveal = Reveal;
 
 // One method per module
-function schoolSlides(showType) {
+function introSlides(showType) {
     const dir = '01-classics';
     return [
         '00_intro.md',
@@ -61,7 +61,7 @@ function toolsSlides() {
 function formation(showType) {
     return [
         //
-        ...schoolSlides(),
+        ...introSlides(),
         ...(!showType || showType === 'on-stage' || showType === 'speakers'
             ? speakerSlides()
             : []),

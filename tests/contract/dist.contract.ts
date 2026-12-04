@@ -23,7 +23,7 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const DIST = path.join(ROOT, 'dist');
 const BIN = path.join(ROOT, 'node_modules', '.bin');
 
-// File names are a contract: sfeir-school-theme imports the CSS by path.
+// File names are a contract: downstream themes import the CSS by path.
 const ESM_FILE = 'talk-control-revealjs-extensions.js';
 const CSS_FILE = 'talk-control-revealjs-theme.css';
 const DTS_FILE = 'talk-control-revealjs-extensions.d.ts';
