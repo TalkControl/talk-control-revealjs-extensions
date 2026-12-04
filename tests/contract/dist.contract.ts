@@ -107,8 +107,12 @@ describe('dist/ contract', () => {
         ]).sort();
         // dist/vendor/mermaid/dist/chunks/ (~100 hashed chunk names) is the
         // dedicated contract in tests/contract/mermaid-vendor.contract.ts.
+        // dist/scss/ (#70) is the exported Sass: its contract is
+        // tests/contract/dist-scss.contract.ts.
         const listed = listFiles(DIST).filter(
-            (file) => !file.startsWith('vendor/mermaid/dist/chunks/')
+            (file) =>
+                !file.startsWith('vendor/mermaid/dist/chunks/') &&
+                !file.startsWith('scss/')
         );
         expect(listed).toEqual(
             [
@@ -288,9 +292,11 @@ describe('dist/ contract', () => {
                 'esm-only',
                 '--ignore-rules',
                 'false-esm',
-                // `./theme` is the CSS file: no JavaScript, no types to check.
+                // `./theme` is the CSS file and `./scss` the Sass entry (#70):
+                // no JavaScript, no types to check.
                 '--exclude-entrypoints',
                 './theme',
+                './scss',
             ]);
         } finally {
             fs.rmSync(tmp, { recursive: true, force: true });

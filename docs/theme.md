@@ -68,7 +68,7 @@ If you want to complete your theming, RevealJS allows you also to customize some
 
 ### SASS Override
 
-For the moment SASS Overriding is not available.
+If your project compiles Sass, you can load the theme from its Sass sources and set its variables with `@use … with (…)`: see [Sass entry point](./sass.md).
 
 ## Accessibility: user preferences
 
