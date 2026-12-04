@@ -1,3 +1,15 @@
-@use 'reveal.js/reveal.css';
-@use 'highlight.js/scss/base16/tomorrow';
-@use './scss';
+// Build entry of `dist/talk-control-revealjs-theme.css`: the layers, then
+// reveal.css and the highlight.js base theme in their own sub-layers, then the
+// TalkControl theme (which puts itself in `tc.theme`).
+@use 'sass:meta';
+@use './scss/theme/layers';
+
+@layer tc.reveal {
+    @include meta.load-css('reveal.js/reveal.css');
+}
+
+@layer tc.highlight {
+    @include meta.load-css('highlight.js/scss/base16/tomorrow');
+}
+
+@include meta.load-css('./scss');

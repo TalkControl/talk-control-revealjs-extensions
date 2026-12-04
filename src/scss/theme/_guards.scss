@@ -1,0 +1,42 @@
+// The `!important` declarations of the theme, in the layer `tc.guards`.
+//
+// Declared BEFORE `tc.reveal`, this layer is the one whose `!important` wins:
+// for important declarations the cascade reverses the order of the layers.
+// They have to win over:
+//   - the inline `display` reveal.js sets on the current slide (only an
+//     `!important` beats a `style` attribute);
+//   - the `display: block !important` of reveal.css for the print
+//     (`html.reveal-print .reveal .slides section`, `.slide-background`).
+// A consumer's `!important` can not undo them (no layer is earlier than this
+// one). Everything else of the theme stays in `tc.theme`.
+
+// Multiple columns, on screen
+.reveal .slides section.present.tc-multiple-columns {
+    display: flex !important;
+}
+
+.reveal .backgrounds .tc-multiple-columns.slide-background.present {
+    display: flex !important;
+
+    div.tc-column,
+    div.tc-col-section {
+        display: block !important;
+    }
+}
+
+// PDF export (`?print-pdf`)
+html.print-pdf .reveal .slides .pdf-page {
+    // Extra slides added by the multiple columns meanwhile they are removed
+    &:has([data-slide-to-remove]) {
+        display: none !important;
+    }
+
+    div.slide-background.tc-multiple-columns {
+        display: flex !important;
+
+        div.tc-column,
+        div.tc-col-section {
+            display: block !important;
+        }
+    }
+}

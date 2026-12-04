@@ -9,38 +9,24 @@
  *   );
  *
  * It contains the TalkControl theme only, not `reveal.css` nor a highlight.js
- * theme. The CSS order below is a contract (see `index.spec.ts`).
+ * theme, in the cascade layers `tc.guards` and `tc.theme` (see
+ * `theme/_layers.scss`).
+ * The CSS order of `_bundle.scss` is a contract (see `index.spec.ts`).
  */
 
 // `@forward` MUST come first: Sass configures a module only when it is loaded
-// for the first time, and the first `@use` below loads `config`.
+// for the first time, and `_bundle` (loaded below) uses `config`.
 @forward 'theme/config';
 
-// reveal.js settings, emitted as `:root { --r-* }`
-@use 'theme/reveal-settings';
+@use 'sass:meta';
 
-// Components
-@use 'theme/resets';
-@use 'theme/print';
-@use 'theme/classics/layout';
-@use 'theme/classics/transitions';
-@use 'theme/classics/code-slides';
-@use 'theme/classics/speaker';
-@use 'theme/specifics/multiple-column';
-@use 'theme/specifics/admonition';
-@use 'theme/specifics/quote';
-@use 'theme/helpers/icons';
-@use 'theme/helpers/positions';
-@use 'theme/helpers/grid';
-@use 'theme/helpers/qrcode';
-@use 'theme/helpers/mermaid';
-@use 'theme/a11y/motion-contrast';
+// Declares the layers (emitted once, even if the build entry loaded it first)
+@use 'theme/layers';
 
-// Custom properties (TalkControl only)
-@use 'theme/tokens';
+@layer tc.guards {
+    @include meta.load-css('theme/guards');
+}
 
-// reveal.js theme template (reads `var(--r-*)` only)
-@use 'theme/vendor/reveal-template/theme';
-
-// UI screen
-@use 'theme/talk-control-ui';
+@layer tc.theme {
+    @include meta.load-css('bundle');
+}

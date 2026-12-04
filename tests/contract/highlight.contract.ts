@@ -142,10 +142,12 @@ describe('dist/highlight contract', () => {
         // Refreshed for #70: the main color tokens (and the print quote
         // glyph) derive from `var(--r-main-color)` instead of freezing the Sass
         // value, and the minifier reorders one declaration of that print rule.
+        // Refreshed for #35: the CSS is wrapped in cascade layers, and the
+        // `display … !important` rules move to `tc.guards`.
         const css = fs.readFileSync(MAIN_CSS);
         const hash = createHash('sha256').update(css).digest('hex');
         expect(hash).toBe(
-            '9425fa34cc11779bb1cd28ad2f13554e135c569dabbb7f3981982a77df35b5e9'
+            '3ffc37d67da0f708ceef53c8a9b5704d48059a28d1a31fcfef448e8aac76dce7'
         );
     });
 });

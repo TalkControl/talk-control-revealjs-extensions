@@ -1,5 +1,5 @@
+// The `display` of these slides is in `theme/_guards.scss` (`!important`).
 .reveal .slides section.present.tc-multiple-columns {
-    display: flex !important;
     flex-direction: row;
     height: 100%;
     gap: 15px;
@@ -36,7 +36,6 @@
 }
 
 .reveal .backgrounds .tc-multiple-columns.slide-background.present {
-    display: flex !important;
     flex-direction: row;
     height: 100%;
     top: 0;
@@ -46,7 +45,6 @@
 
     div.tc-column,
     div.tc-col-section {
-        display: block !important;
         position: relative;
         opacity: 1;
         visibility: visible;

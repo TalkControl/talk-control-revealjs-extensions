@@ -392,6 +392,8 @@ test.describe('the packed package, installed in a blank project', () => {
                 `@use 'pkg:${PACKAGE}/scss' with ($main-color: rgb(1, 2, 3), $tc-quote-color: rgb(4, 5, 6));`
             );
             expect(warnings).toEqual([]);
+            // The Sass entry is layered too, like the compiled CSS (#35).
+            expect(css).toContain('@layer tc.theme');
 
             await page.setContent(
                 `<style>${css}</style><div class="reveal"><div class="slides"></div></div>`

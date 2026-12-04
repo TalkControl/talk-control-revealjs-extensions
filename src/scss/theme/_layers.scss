@@ -1,0 +1,18 @@
+// Cascade layers of the TalkControl CSS (#35).
+//
+// Everything the library emits lives in `@layer tc`, in four sub-layers
+// (`guards`, `reveal`, `highlight`, `theme`; the last three from the weakest
+// to the strongest, `guards` holds the `!important` that must beat reveal's),
+// and
+// `tc-override` is declared after `tc`, empty, for the consumer: a rule of
+// the consumer's in `tc-override`, or in no layer at all, wins over the
+// theme whatever its specificity.
+//
+// This module only declares the order. Sass emits a module once, so every
+// entry can `@use` it and the declaration stays first in the CSS.
+
+@layer tc, tc-override;
+
+@layer tc {
+    @layer guards, reveal, highlight, theme;
+}

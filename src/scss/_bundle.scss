@@ -1,0 +1,32 @@
+// Everything the Sass entry point emits, in the CSS order that is a contract
+// (see `index.spec.ts`). It is loaded by `index.scss` inside `@layer tc.theme`
+// (`meta.load-css`), after `theme/config` was configured by the entry point.
+
+// reveal.js settings, emitted as `:root { --r-* }`
+@use 'theme/reveal-settings';
+
+// Components
+@use 'theme/resets';
+@use 'theme/print';
+@use 'theme/classics/layout';
+@use 'theme/classics/transitions';
+@use 'theme/classics/code-slides';
+@use 'theme/classics/speaker';
+@use 'theme/specifics/multiple-column';
+@use 'theme/specifics/admonition';
+@use 'theme/specifics/quote';
+@use 'theme/helpers/icons';
+@use 'theme/helpers/positions';
+@use 'theme/helpers/grid';
+@use 'theme/helpers/qrcode';
+@use 'theme/helpers/mermaid';
+@use 'theme/a11y/motion-contrast';
+
+// Custom properties (TalkControl only)
+@use 'theme/tokens';
+
+// reveal.js theme template (reads `var(--r-*)` only)
+@use 'theme/vendor/reveal-template/theme';
+
+// UI screen
+@use 'theme/talk-control-ui';

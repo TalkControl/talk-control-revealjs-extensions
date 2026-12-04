@@ -111,6 +111,19 @@ describe('sass entry point (#70)', () => {
         expect([...positions].sort((a, b) => a - b)).toEqual(positions);
     });
 
+    it('declares the cascade layers first, then fills them (#35)', () => {
+        const css = defaults.css;
+        const declaration = css.indexOf('@layer tc, tc-override;');
+        const guards = css.indexOf('@layer tc.guards {');
+        const theme = css.indexOf('@layer tc.theme {');
+        expect(declaration).toBeGreaterThanOrEqual(0);
+        expect(guards).toBeGreaterThan(declaration);
+        expect(theme).toBeGreaterThan(guards);
+        // A consumer entry compiled alone: the library CSS is only in layers.
+        expect(css.indexOf('.with-code')).toBeGreaterThan(theme);
+        expect(css.indexOf('--r-main-color:')).toBeGreaterThan(theme);
+    });
+
     it('derives the main color tokens in CSS, not in Sass', () => {
         for (const name of [
             '--tc-heading-color',
@@ -127,9 +140,12 @@ describe('sass entry point (#70)', () => {
         const before = defaults.css.split('\n');
         const after = red.css.split('\n');
         expect(after).toHaveLength(before.length);
-        const changed = after.filter((line, i) => line !== before[i]);
+        // Indentation depends on the layer nesting: compare the declarations.
+        const changed = after
+            .filter((line, i) => line !== before[i])
+            .map((line) => line.trim());
         expect(changed.sort()).toEqual(
-            ['  --r-main-color: red;', '  --r-heading-color: red;'].sort()
+            ['--r-main-color: red;', '--r-heading-color: red;'].sort()
         );
         expect(red.warnings).toEqual([]);
     });

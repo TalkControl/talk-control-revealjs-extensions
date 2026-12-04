@@ -41,6 +41,8 @@ You need to add your custom CSS to the html
 
 ## CSS Configuration
 
+The theme is in a [cascade layer](./layers.md): a rule of yours outside any layer wins over it, whatever its specificity.
+
 In your css you have to override what you need in `body[data-theme='XXX']` selector where 'XXX' is the name of you theme. Due to nesting support in browsers, you can add all override you need in this selector.
 
 ## Custom properties (CSS Variables)
