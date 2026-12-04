@@ -16,7 +16,7 @@ Statuses: `todo`, `in progress`, `in review`, `waiting` (blocked by another issu
 - **Tests first**: write the test, check that it fails, then write the code.
 - **Each pull request is complete**: documentation, a demo slide followed by one "Code to produce / Markdown" slide (one how-to per demo, variants are played in the demo), and an end-to-end test.
 - **One pipeline before every push**: lint, prettier, `agents:check`, unit tests, build, contract tests, then the end-to-end suite alone, read in full.
-- **Vocabulary**: TalkControl knows no downstream theme. Never name a consumer theme in code, docs, demo or issues. Say "light deck", "dark deck" and "custom theme". `tests/contract/agnostic-vocabulary.contract.ts` fails on any tracked file naming one (exceptions listed there, each with a reason).
+- **Vocabulary**: TalkControl knows no downstream theme. Never name a consumer theme in code, docs, demo or issues. Say "light deck", "dark deck" and "custom theme".
 - **Colors**: the shared palette custom properties `--tc-<name>`, `--tc-<name>-contrast` and `--tc-<name>-edge`. Text must reach 4.5:1 and borders and lines 3:1, checked by an automatic test.
 - **Browsers**: end-to-end tests run on Chromium and Firefox, and WebKit is added by the safety-nets epic.
 - **Publishing**: nothing is published to npm by an agent, releases are the maintainer's.

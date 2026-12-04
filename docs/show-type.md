@@ -61,7 +61,7 @@ This parameter is also given to slideFactory function of ThemeInitializer. This 
 function formation(showType) {
     return [
         //
-        ...classicsSlides(),
+        ...introSlides(),
         ...(!showType || showType === 'on-stage' || showType === 'speakers'
             ? speakerSlides()
             : []),
