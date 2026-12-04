@@ -26,9 +26,18 @@ Vite and the other bundlers that use the Sass API accept the same option (`css.p
 
 ## What is, and is not, included
 
-The entry point gives you the TalkControl theme on top of the reveal.js theme template (both vendored, nothing else to install). It does **not** load:
+The entry point gives you the TalkControl theme on top of the reveal.js theme template (both vendored, nothing else to install), inside the cascade layers `tc.guards` and `tc.theme` (see [CSS cascade layers](./layers.md)). It does **not** load:
 
-- `reveal.css` (reveal.js's base stylesheet): load it yourself, for example `@use 'pkg:reveal.js/reveal.css';` before the theme, or a `<link>`.
+- `reveal.css` (reveal.js's base stylesheet): load it yourself, **in the layer `tc.reveal`**. A stylesheet outside any layer beats every layer, so a plain `@use 'pkg:reveal.js/reveal.css'` would win over the whole theme (see [CSS cascade layers](./layers.md)):
+
+    ```scss
+    @use 'sass:meta';
+    @use 'pkg:@talk-control/talk-control-revealjs-extensions/scss';
+    @layer tc.reveal {
+        @include meta.load-css('pkg:reveal.js/reveal.css');
+    }
+    ```
+
 - The global highlight.js theme (`tomorrow`) used outside the code slides: load it if you want it, the same way. The two themes of the code slides (`a11y-light`, `a11y-dark`) are included.
 
 ## Variables

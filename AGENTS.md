@@ -184,6 +184,8 @@ LitHTML web components:
 
 `src/index.scss` is the build entry (reveal.css + highlight.js tomorrow + the theme); the compiled output is `dist/talk-control-revealjs-theme.css`.
 
+CSS cascade layers (#35, `docs/layers.md`): everything is in `@layer tc`, in the sub-layers `guards`, `reveal`, `highlight`, `theme`, and `tc-override` is declared empty for the consumer (`theme/_layers.scss`, emitted once, first). The only `!important` of the theme live in `theme/_guards.scss` (`tc.guards`, declared before `tc.reveal` because for `!important` the earliest layer wins) plus the reduced-motion guard: never add one elsewhere. Contract: `tests/contract/layers.contract.ts`; behaviour: `e2e/layers.spec.ts`, `e2e/columns.spec.ts`.
+
 ### Demo loop (`demo/`)
 
 `scripts/prepare-demo.ts` copies `dist/` into `demo/web_modules/`. `npm run start` chains three parallel processes: `_on-change:build` (rebuild on `src/` change) → `_on-change:copy` (copy `dist/` to `demo/` on change) → `_serve` (a Vite dev server rooted on `demo/`, configured in `vite.demo.config.ts`: port 4242 or the next free one, full reload when `demo/web_modules` or `demo/markdown` change, `server.proxy` available for demos that call a backend).
