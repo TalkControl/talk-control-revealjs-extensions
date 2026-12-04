@@ -194,4 +194,40 @@ describe('TcConfiguratorElement (issue #106 - a11y)', () => {
             expect(element.shadowRoot!.activeElement).toBe(talkControlTab);
         });
     });
+
+    describe('buildConfigurationUrl (issue #67)', () => {
+        const build = () =>
+            (
+                element as unknown as { buildConfigurationUrl(): string }
+            ).buildConfigurationUrl();
+
+        afterEach(() => window.history.replaceState({}, '', '/'));
+
+        it('keeps the query parameters the configurator does not own', () => {
+            window.history.replaceState(
+                {},
+                '',
+                '/?show-notes=true&transition=fade&receiver&data-theme=old'
+            );
+            element.theme = 'dark';
+            element.i18n = 'fr';
+            element.type = '';
+
+            const params = new URLSearchParams(build());
+
+            expect(params.get('show-notes')).toBe('true');
+            expect(params.get('transition')).toBe('fade');
+            expect(params.has('receiver')).toBe(true);
+            expect(params.get('data-theme')).toBe('dark');
+            expect(params.get('data-lang')).toBe('fr');
+            expect(params.has('data-type')).toBe(false);
+        });
+
+        it('drops a configurator parameter that was emptied', () => {
+            window.history.replaceState({}, '', '/?data-type=training');
+            element.type = '';
+
+            expect(build()).toBe('');
+        });
+    });
 });

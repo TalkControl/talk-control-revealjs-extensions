@@ -287,6 +287,113 @@ describe('ThemeInitializer', () => {
         });
     });
 
+    describe('revealOptions', () => {
+        it('passes the TC default transition to initialize and never calls configure afterwards', async () => {
+            await ThemeInitializer.init(mockOptions);
+
+            expect(Reveal.initialize).toHaveBeenCalledWith(
+                expect.objectContaining({ transition: 'none' })
+            );
+            expect(Reveal.configure).not.toHaveBeenCalled();
+        });
+
+        it('forwards any reveal option given in revealOptions', async () => {
+            await ThemeInitializer.init({
+                ...mockOptions,
+                revealOptions: {
+                    loop: true,
+                    transition: 'fade',
+                    width: 1280,
+                    keyboard: { 80: 'prev' },
+                },
+            });
+
+            expect(Reveal.initialize).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    loop: true,
+                    transition: 'fade',
+                    width: 1280,
+                    height: 1080,
+                    keyboard: { 80: 'prev' },
+                })
+            );
+        });
+
+        it('lets data-* attributes win over revealOptions', async () => {
+            slidesElement.dataset.pdfMaxPagesPerSlide = '3';
+
+            await ThemeInitializer.init({
+                ...mockOptions,
+                revealOptions: { pdfMaxPagesPerSlide: 7 },
+            });
+
+            expect(Reveal.initialize).toHaveBeenCalledWith(
+                expect.objectContaining({ pdfMaxPagesPerSlide: 3 })
+            );
+        });
+
+        it('keeps revealOptions when no data-* attribute is set', async () => {
+            await ThemeInitializer.init({
+                ...mockOptions,
+                revealOptions: { pdfMaxPagesPerSlide: 7, showNotes: true },
+            });
+
+            expect(Reveal.initialize).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    pdfMaxPagesPerSlide: 7,
+                    showNotes: true,
+                })
+            );
+        });
+
+        it('lets the session layer win over data-* and revealOptions', async () => {
+            sessionStorage.setItem(
+                `tc:reveal-options:${window.location.pathname}`,
+                JSON.stringify({ v: 1, values: { transition: 'zoom' } })
+            );
+
+            await ThemeInitializer.init({
+                ...mockOptions,
+                revealOptions: { transition: 'fade' },
+            });
+
+            expect(Reveal.initialize).toHaveBeenCalledWith(
+                expect.objectContaining({ transition: 'zoom' })
+            );
+            sessionStorage.clear();
+        });
+
+        it('never takes plugins from revealOptions: TC plugins first, then init plugins', async () => {
+            vi.spyOn(console, 'warn').mockImplementation(() => {});
+            const userPlugin = () => ({ id: 'user' });
+            const ignored = () => ({ id: 'ignored' });
+
+            await ThemeInitializer.init({
+                ...mockOptions,
+                plugins: [userPlugin],
+                revealOptions: { plugins: [ignored] },
+            });
+
+            const { plugins } = vi.mocked(Reveal.initialize).mock.calls[0][0]!;
+            expect(plugins).toContain(userPlugin);
+            expect(plugins).not.toContain(ignored);
+            expect(plugins![plugins!.length - 1]).toBe(userPlugin);
+        });
+
+        it('warns when the consumer sets keyboard: false', async () => {
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+            await ThemeInitializer.init({
+                ...mockOptions,
+                revealOptions: { keyboard: false },
+            });
+
+            expect(warn).toHaveBeenCalledWith(
+                expect.stringContaining('keyboard')
+            );
+        });
+    });
+
     describe('PDF Configuration', () => {
         it('should configure shownotes from URL', async () => {
             // Simuler un paramètre URL

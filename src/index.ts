@@ -11,6 +11,9 @@ export * from './models';
 
 export * from './theme-initializer';
 
+export { TC_REVEAL_DEFAULTS } from './addons/tc-reveal-options';
+export type { RevealOptions } from './addons/tc-reveal-options';
+
 export { default as Reveal } from 'reveal.js';
 export type {
     RevealApi,

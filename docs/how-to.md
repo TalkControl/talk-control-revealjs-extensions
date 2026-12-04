@@ -62,6 +62,8 @@ The main configuration lets you customize a lot the theme so it will propose lot
 - `tcThemeOptions`: Defines the default theme to use (default is 'talk-control').
 - `slidesRenderer`: function that renders a Root element (in LitHTML). It takes an html element and the list of slides to render
 - `defaultSlidesType`: Defines the "show type" of slides (default is "on-stage")
+- `plugins`: Additional reveal.js plugins, registered after the TalkControl ones
+- `revealOptions`: Any [reveal.js option](https://revealjs.com/config/), see [Reveal options](#reveal-options)
 
 According to the options passed, you can specify the desired configuration to apply
 
@@ -90,6 +92,33 @@ You can also override these settings via the URL: `?data-type=on-stage&data-lang
 ## UI Configuration
 
 Press the `C` key to open the configuration interface and change these settings live.
+
+## Reveal options
+
+`revealOptions` takes any reveal.js option (the `RevealOptions` type is exported):
+
+```ts
+await ThemeInitializer.init({
+    slidesFactory,
+    revealOptions: { transition: 'fade', loop: true, autoSlide: 20000 },
+});
+```
+
+TalkControl keeps its own defaults (`TC_REVEAL_DEFAULTS`, exported): `controls`, `progress` and `history` on, `center` off, a 1920x1080 slide, `slideNumber: 'c/t'`, `showSlideNumber: 'speaker'` and `transition: 'none'`. Your `revealOptions` override them.
+
+Precedence, from the weakest to the strongest:
+
+1. TalkControl defaults
+2. `revealOptions`
+3. `data-*` attributes on `.slides` (`data-show-notes`, `data-pdf-max-pages-per-slide`, `data-pdf-dont-separate-fragments`)
+4. options saved for the session (the future "Presentation" tab of the configurator writes them in `sessionStorage`, key `tc:reveal-options:<pathname>`, ignored with `?receiver` and `?print-pdf`)
+5. the URL query string (`?transition=zoom`), applied by reveal.js itself
+
+Notes:
+
+- `plugins` is ignored in `revealOptions` (a warning is logged): use the `plugins` option of `init`.
+- With `keyboard: false`, all reveal shortcuts are off, including `C` that opens the configurator: a warning is logged. The configurator button stays available.
+- The configurator keeps the other URL parameters when it applies a change.
 
 # Theme
 
