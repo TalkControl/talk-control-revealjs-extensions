@@ -183,6 +183,17 @@ describe('sass entry point (#70)', () => {
         expect(css).toContain('--r-heading-font: Space Grotesk, sans-serif;');
     });
 
+    it('emits no relative url(): a consumer compiles it from its own project', () => {
+        // A relative `url()` is copied as is into the consumer's CSS and is
+        // resolved against that CSS, not against our sources.
+        const urls = [
+            ...defaults.css.matchAll(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g),
+        ]
+            .map((m) => m[2])
+            .filter((url) => !/^(data:|https?:|#)/.test(url));
+        expect(urls).toEqual([]);
+    });
+
     it('keeps the quotes of the speaker grid areas', () => {
         expect(defaults.css).toMatch(
             /--tc-speaker-grid-template-areas:\s*(["'])title title title title title\1\s+(["'])img\s+rules rules badge-1 badge-4\2/
