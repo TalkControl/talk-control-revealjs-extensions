@@ -3,12 +3,6 @@
 */
 html.print-pdf {
     .reveal .slides .pdf-page {
-        &:has([data-slide-to-remove]) {
-            // hack to ensure some slides were not visible
-            // - some extras slides added when using multiples cols meanwhile we removed it 🙈
-            display: none !important;
-        }
-
         div.slide-background.quote-slide::before {
             content: '';
             position: absolute;
@@ -31,7 +25,6 @@ html.print-pdf {
             background-size: contain;
         }
         div.slide-background.tc-multiple-columns {
-            display: flex !important;
             flex-direction: row;
             height: 100%;
             top: 0;
@@ -41,7 +34,6 @@ html.print-pdf {
 
             div.tc-column,
             div.tc-col-section {
-                display: block !important;
                 position: relative;
                 opacity: 1;
                 visibility: visible;

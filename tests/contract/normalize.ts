@@ -123,7 +123,8 @@ function splitDeclarations(block: string): string[] {
 
 /**
  * Extracts every `--r-*` and `--tc-*` custom property declared in a
- * top-level `:root` rule, in source order. When a property is declared
+ * top-level `:root` rule (one that is only inside `@layer` blocks, #35), in
+ * source order. When a property is declared
  * several times, the last declaration wins (like the cascade).
  */
 export function extractRootCustomProperties(
@@ -157,7 +158,7 @@ export function extractRootCustomProperties(
         preludeStart = index + 1;
         const frame = stack.pop();
         const isTopLevelRoot =
-            stack.length === 0 &&
+            stack.every((open) => open.prelude.startsWith('@layer')) &&
             frame !== undefined &&
             frame.prelude
                 .split(',')
