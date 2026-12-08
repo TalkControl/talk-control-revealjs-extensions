@@ -110,3 +110,13 @@ function sanitizeRevealOptions(revealOptions: RevealOptions): RevealOptions {
     }
     return rest;
 }
+
+/**
+ * Names of the query parameters reveal applies itself. Reveal only reads
+ * `key=value` (a bare `?transition` does nothing), so only those lock an option.
+ */
+export function revealUrlKeys(search: string): string[] {
+    return [...search.matchAll(/([A-Z0-9]+?)=([\w.%-]*)/gi)].map(
+        (match) => match[1]
+    );
+}

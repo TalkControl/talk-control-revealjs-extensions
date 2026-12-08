@@ -16,7 +16,7 @@ export interface OptionText {
 
 /** `fr` and `fr-*` give French, every other language falls back on English. */
 export function resolveUiLang(lang: string): UiLang {
-    return /^fr(-|$)/i.test(lang) ? 'fr' : 'en';
+    return /^fr([-_]|$)/i.test(lang) ? 'fr' : 'en';
 }
 
 export const GROUP_LABELS: Record<UiLang, Record<RevealOptionGroup, string>> = {
@@ -56,6 +56,11 @@ export const UI_TEXTS = {
             'Forget the changes made for this session and reload the page',
         applyChanges: 'Apply Changes',
         applying: 'Applying...',
+        errorNumber: 'Enter a number.',
+        errorInteger: 'Enter a whole number.',
+        errorRange: 'Between {min} and {max}.',
+        errorMin: 'At least {min}.',
+        errorMax: 'At most {max}.',
     },
     fr: {
         tabPresentation: 'Présentation',
@@ -72,6 +77,11 @@ export const UI_TEXTS = {
             'Oublier les modifications de cette session et recharger la page',
         applyChanges: 'Appliquer',
         applying: 'Application...',
+        errorNumber: 'Saisissez un nombre.',
+        errorInteger: 'Saisissez un nombre entier.',
+        errorRange: 'Entre {min} et {max}.',
+        errorMin: 'Au moins {min}.',
+        errorMax: 'Au plus {max}.',
     },
 } as const satisfies Record<UiLang, Record<string, string>>;
 
@@ -113,7 +123,7 @@ export const REVEAL_OPTION_TEXTS: Record<UiLang, Record<string, OptionText>> = {
         autoSlide: {
             label: 'Auto slide (ms)',
             description:
-                'Time before moving on by itself. 0: only where data-autoslide is set; empty: never.',
+                'Time before moving on by itself. 0: only where data-autoslide is set; empty the field to turn it off.',
         },
         autoSlideStoppable: {
             label: 'Auto slide stoppable',
@@ -295,7 +305,7 @@ export const REVEAL_OPTION_TEXTS: Record<UiLang, Record<string, OptionText>> = {
         autoSlide: {
             label: 'Défilement auto (ms)',
             description:
-                'Durée avant d’avancer seul. 0 : seulement là où data-autoslide est présent ; vide : jamais.',
+                'Durée avant d’avancer seul. 0 : seulement là où data-autoslide est présent ; videz le champ pour le désactiver.',
         },
         autoSlideStoppable: {
             label: 'Défilement auto interruptible',

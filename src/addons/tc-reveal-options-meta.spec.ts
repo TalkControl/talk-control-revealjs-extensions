@@ -92,6 +92,18 @@ describe('isValidRevealOptionValue', () => {
         expect(isValidRevealOptionValue('autoSlide', 3000)).toBe(true);
         expect(isValidRevealOptionValue('autoSlide', -1)).toBe(false);
     });
+    it('rejects null unless the option allows it', () => {
+        expect(isValidRevealOptionValue('margin', null)).toBe(false);
+        expect(isValidRevealOptionValue('defaultTiming', null)).toBe(true);
+        expect(isValidRevealOptionValue('autoSlide', null)).toBe(false);
+    });
+    it('rejects a non-integer for an integer option', () => {
+        expect(isValidRevealOptionValue('viewDistance', 2.5)).toBe(false);
+        expect(isValidRevealOptionValue('viewDistance', 2)).toBe(true);
+        expect(isValidRevealOptionValue('autoSlide', 12.5)).toBe(false);
+        expect(isValidRevealOptionValue('hideCursorTime', 100.5)).toBe(false);
+        expect(isValidRevealOptionValue('margin', 0.25)).toBe(true);
+    });
     it('rejects keys outside the table', () => {
         expect(isValidRevealOptionValue('keyboard', false)).toBe(false);
         expect(isValidRevealOptionValue('nope', 1)).toBe(false);

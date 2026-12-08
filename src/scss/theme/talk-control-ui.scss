@@ -10,6 +10,17 @@ tc-configurator-element {
     box-shadow: #37474f 2px 2px 4px 2px;
 
     z-index: 100;
+
+    // Zoom 200% or a phone: the half-screen dialog leaves no room for the
+    // 40 fields of the Presentation tab (WCAG 1.4.4 and 1.4.10), so it takes
+    // the whole viewport.
+    @media (max-width: 900px), (max-height: 600px) {
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        border-radius: 0;
+    }
 }
 
 // Visible, keyboard-reachable entry point for the configurator (issue #106):

@@ -1,7 +1,28 @@
-import { TC_REVEAL_DEFAULTS, resolveRevealOptions } from './tc-reveal-options';
+import {
+    TC_REVEAL_DEFAULTS,
+    resolveRevealOptions,
+    revealUrlKeys,
+} from './tc-reveal-options';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 type Input = Parameters<typeof resolveRevealOptions>[0];
+
+describe('revealUrlKeys (the rule reveal itself applies: key=value)', () => {
+    it('keeps the key=value parameters', () => {
+        expect(revealUrlKeys('?loop=true&transition=zoom')).toEqual([
+            'loop',
+            'transition',
+        ]);
+    });
+    it('ignores a parameter without a value', () => {
+        expect(revealUrlKeys('?transition&loop=true&receiver')).toEqual([
+            'loop',
+        ]);
+    });
+    it('is empty without a query', () => {
+        expect(revealUrlKeys('')).toEqual([]);
+    });
+});
 
 describe('TC_REVEAL_DEFAULTS', () => {
     it('keeps the values TalkControl hardcoded before revealOptions existed', () => {

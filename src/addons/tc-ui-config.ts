@@ -274,7 +274,8 @@ export class TcUiConfig {
             elementSelection.id = 'ui-slide-selector';
             elementSelection.setAttribute(
                 'style',
-                'position:absolute; width:100%; height: 100%; top:0; left:0; z-index:100;'
+                'position:absolute; width:100%; height: 100%; top:0; left:0; z-index:100;' +
+                    ' grid-template-columns:minmax(0, 1fr); grid-template-rows:minmax(0, 1fr);'
             );
             document.body.appendChild(elementSelection);
         }

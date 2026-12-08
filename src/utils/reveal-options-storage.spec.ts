@@ -85,6 +85,24 @@ describe('reveal-options-storage', () => {
         expect(sessionStorage.getItem('tc:reveal-options:/other/')).toBe('x');
     });
 
+    it('does not store an invalid value (read the raw JSON)', () => {
+        saveRevealOptions({ margin: 5, loop: true }, {});
+        expect(
+            JSON.parse(sessionStorage.getItem('tc:reveal-options:/deck-a/')!)
+        ).toEqual({ v: 1, values: { loop: true } });
+    });
+
+    it.each(['?receiver', '?print-pdf'])(
+        'never clears the entry under %s (neither read, written nor cleared)',
+        (search) => {
+            saveRevealOptions({ loop: true }, { loop: false });
+            setUrl(`/deck-a/${search}`);
+            clearRevealOptions();
+            setUrl('/deck-a/');
+            expect(loadRevealOptions()).toEqual({ loop: true });
+        }
+    );
+
     it.each(['?receiver', '?print-pdf', '?foo=1&receiver'])(
         'ignores the session layer and refuses to write under %s',
         (search) => {

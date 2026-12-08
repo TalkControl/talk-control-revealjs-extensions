@@ -55,6 +55,22 @@ describe('focus-trap', () => {
             expect(result.map((el) => el.id)).toEqual(['b1']);
         });
 
+        it('treats a summary as a tab stop, and ignores the content of a closed details', () => {
+            document.body.innerHTML = `
+                <div id="root">
+                    <details id="closed"><summary id="s1">one</summary><input id="hidden-in" /></details>
+                    <details id="open" open><summary id="s2">two</summary><input id="shown-in" /></details>
+                </div>
+            `;
+            const root = document.getElementById('root')!;
+
+            expect(getFocusableElements(root).map((el) => el.id)).toEqual([
+                's1',
+                's2',
+                'shown-in',
+            ]);
+        });
+
         it('descends into nested shadow roots', () => {
             document.body.innerHTML = '<div id="root"></div>';
             const root = document.getElementById('root')!;

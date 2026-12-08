@@ -16,6 +16,7 @@ describe('reveal options texts', () => {
             for (const { key } of REVEAL_OPTIONS_META) {
                 const text = REVEAL_OPTION_TEXTS[lang][key];
                 expect(text?.label, `${lang} label of ${key}`).toBeTruthy();
+                expect(text?.label).not.toBe(key);
                 expect(
                     text?.description,
                     `${lang} description of ${key}`
@@ -39,6 +40,7 @@ describe('reveal options texts', () => {
     it.each(langs)('names every group in %s', (lang) => {
         for (const group of new Set(REVEAL_OPTIONS_META.map((m) => m.group))) {
             expect(GROUP_LABELS[lang][group], `${lang} ${group}`).toBeTruthy();
+            expect(GROUP_LABELS[lang][group]).not.toBe('');
         }
     });
 
@@ -51,6 +53,10 @@ describe('reveal options texts', () => {
     it('picks French for fr and fr-*, English otherwise', () => {
         expect(resolveUiLang('fr')).toBe('fr');
         expect(resolveUiLang('fr-CA')).toBe('fr');
+        expect(resolveUiLang('fr_FR')).toBe('fr');
+        expect(resolveUiLang('FR')).toBe('fr');
+        expect(resolveUiLang('fra')).toBe('en');
+        expect(resolveUiLang('frisian')).toBe('en');
         expect(resolveUiLang('en')).toBe('en');
         expect(resolveUiLang('de')).toBe('en');
         expect(resolveUiLang('')).toBe('en');

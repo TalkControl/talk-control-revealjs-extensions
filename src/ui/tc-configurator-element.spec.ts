@@ -194,20 +194,29 @@ describe('TcConfiguratorElement (issue #106 - a11y)', () => {
         });
     });
 
+    it('is a modal dialog', () => {
+        expect(
+            element
+                .shadowRoot!.querySelector('[role="dialog"]')!
+                .getAttribute('aria-modal')
+        ).toBe('true');
+    });
+
     describe('tab keyboard model (#67 non-regression)', () => {
         const tabsOf = () =>
             Array.from(
                 element.shadowRoot!.querySelectorAll('[role="tab"]')
             ) as HTMLButtonElement[];
+        let lastEvent: KeyboardEvent;
         const press = async (tab: HTMLElement, key: string) => {
             tab.focus();
-            tab.dispatchEvent(
-                new KeyboardEvent('keydown', {
-                    key,
-                    bubbles: true,
-                    composed: true,
-                })
-            );
+            lastEvent = new KeyboardEvent('keydown', {
+                key,
+                bubbles: true,
+                cancelable: true,
+                composed: true,
+            });
+            tab.dispatchEvent(lastEvent);
             await element.updateComplete;
         };
         const selectedIndex = () =>
@@ -222,6 +231,7 @@ describe('TcConfiguratorElement (issue #106 - a11y)', () => {
             const tabs = tabsOf();
             await press(tabs[0], key);
 
+            expect(lastEvent.defaultPrevented).toBe(true);
             expect(selectedIndex()).toBe(1);
             expect(element.shadowRoot!.activeElement).toBe(tabs[1]);
         });
@@ -262,6 +272,7 @@ describe('TcConfiguratorElement (issue #106 - a11y)', () => {
             const tabs = tabsOf();
             await press(tabs[0], 'a');
 
+            expect(lastEvent.defaultPrevented).toBe(false);
             expect(selectedIndex()).toBe(0);
         });
 
@@ -479,6 +490,24 @@ describe('TcConfiguratorElement (issue #106 - a11y)', () => {
             });
         });
 
+        it('replaces the history entry on reload instead of adding one', async () => {
+            const push = vi.spyOn(history, 'pushState');
+            const replace = vi.spyOn(history, 'replaceState');
+            window.history.replaceState({}, '', '/#/3');
+            replace.mockClear();
+            await open();
+            await change('showHiddenSlides', true);
+            await apply();
+
+            expect(reload).toHaveBeenCalledTimes(1);
+            expect(push).not.toHaveBeenCalled();
+            expect(replace.mock.calls[replace.mock.calls.length - 1][2]).toBe(
+                '/#/3'
+            );
+            push.mockRestore();
+            replace.mockRestore();
+        });
+
         it('does nothing when no value changed', async () => {
             await open();
             await apply();
@@ -562,6 +591,111 @@ describe('TcConfiguratorElement (issue #106 - a11y)', () => {
             });
         });
 
+        it.each(['?print-pdf', '?receiver'])(
+            'Apply and Reset leave the session entry alone under %s',
+            async (search) => {
+                sessionStorage.setItem(
+                    KEY(),
+                    JSON.stringify({ v: 1, values: { loop: true } })
+                );
+                window.history.replaceState({}, '', `/${search}`);
+                await open();
+                await apply();
+                (
+                    presentation().shadowRoot!.querySelector(
+                        '#resetSession'
+                    ) as HTMLButtonElement
+                ).click();
+
+                expect(stored()).toEqual({ v: 1, values: { loop: true } });
+            }
+        );
+
+        it('blocks Apply on an invalid value: nothing saved, applied or closed, focus on the field', async () => {
+            await open();
+            const closed = vi.fn();
+            element.addEventListener('close-ui', closed);
+            await change('loop', true);
+            const margin = control('margin');
+            margin.value = '5';
+            margin.dispatchEvent(new Event('input', { bubbles: true }));
+            await element.updateComplete;
+            await presentation().updateComplete;
+            await apply();
+            await presentation().updateComplete;
+
+            expect(configure).not.toHaveBeenCalled();
+            expect(reload).not.toHaveBeenCalled();
+            expect(closed).not.toHaveBeenCalled();
+            expect(stored()).toBeNull();
+            expect(presentation().shadowRoot!.activeElement).toBe(
+                control('margin')
+            );
+        });
+
+        it('opens the group of the first invalid field, and goes back to the tab if needed', async () => {
+            await open();
+            const margin = control('margin');
+            margin.value = '5';
+            margin.dispatchEvent(new Event('input', { bubbles: true }));
+            await element.updateComplete;
+            (
+                element.shadowRoot!.querySelector(
+                    '#revealjs-tab'
+                ) as HTMLButtonElement
+            ).click();
+            await element.updateComplete;
+            await apply();
+            await element.updateComplete;
+            await presentation().updateComplete;
+
+            expect(
+                element
+                    .shadowRoot!.querySelector('#presentation-tab')!
+                    .getAttribute('aria-selected')
+            ).toBe('true');
+            const group = presentation().shadowRoot!.querySelector(
+                'details[data-group="display"]'
+            ) as HTMLDetailsElement;
+            expect(group.open).toBe(true);
+        });
+
+        it('a second Apply without reopening does not apply again', async () => {
+            await open();
+            await change('transition', '"zoom"');
+            await apply();
+            expect(configure).toHaveBeenCalledTimes(1);
+
+            await apply();
+            expect(configure).toHaveBeenCalledTimes(1);
+        });
+
+        it('keeps the groups opened or closed when the tab changes', async () => {
+            await open();
+            const details = () =>
+                presentation().shadowRoot!.querySelector(
+                    'details[data-group="media"]'
+                ) as HTMLDetailsElement;
+            details().open = true;
+            details().dispatchEvent(new Event('toggle'));
+            await element.updateComplete;
+            (
+                element.shadowRoot!.querySelector(
+                    '#talk-control-tab'
+                ) as HTMLButtonElement
+            ).click();
+            await element.updateComplete;
+            (
+                element.shadowRoot!.querySelector(
+                    '#presentation-tab'
+                ) as HTMLButtonElement
+            ).click();
+            await element.updateComplete;
+            await presentation().updateComplete;
+
+            expect(details().open).toBe(true);
+        });
+
         it('Reset removes the session entry then reloads', async () => {
             sessionStorage.setItem(
                 KEY(),
@@ -622,7 +756,21 @@ describe('TcConfiguratorElement (issue #106 - a11y)', () => {
             window.history.replaceState({}, '', '/?data-type=training');
             element.type = '';
 
-            expect(build()).toBe('');
+            expect(build()).toBe('/');
+        });
+
+        it('keeps the hash, so a reload stays on the same slide', () => {
+            window.history.replaceState({}, '', '/?data-type=x#/3/1');
+            element.type = 'tools';
+
+            expect(build()).toBe('?data-type=tools#/3/1');
+        });
+
+        it('keeps the hash when no parameter is left', () => {
+            window.history.replaceState({}, '', '/?data-type=x#/3');
+            element.type = '';
+
+            expect(build()).toBe('/#/3');
         });
     });
 });

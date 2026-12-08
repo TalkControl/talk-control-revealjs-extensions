@@ -235,6 +235,8 @@ const PROBES: Record<string, Probe> = {
         // default timing is set. Open the speaker view the way a user does.
         custom: async (page) => {
             const popupPromise = page.waitForEvent('popup');
+            // the previous speaker view took the focus
+            await page.bringToFront();
             await page.keyboard.press('s');
             const popup = await popupPromise;
             await popup.waitForSelector('.pacing', { state: 'attached' });
@@ -355,7 +357,10 @@ const PROBES: Record<string, Probe> = {
     slideNumber: {
         arrange: { showSlideNumber: 'all' },
         value: 'h.v',
-        probe: () => document.querySelector('.slide-number')!.textContent,
+        probe: () =>
+            (
+                document.querySelector('.slide-number')!.textContent ?? ''
+            ).replace(/\s+/g, ''),
     },
     showSlideNumber: {
         value: 'all',
@@ -517,6 +522,54 @@ const PROBES: Record<string, Probe> = {
     },
 };
 
+/**
+ * The precise effect each `live` option must have, not just "something
+ * changed": a value, or a predicate on (after, before).
+ */
+type Expectation = unknown | ((after: any, before: any) => boolean);
+const EXPECTED: Record<string, Expectation> = {
+    navigationMode: ['linear', true],
+    loop: 0,
+    rtl: true,
+    mouseWheel: 1,
+    touch: 0,
+    overview: false,
+    help: false,
+    pause: false,
+    autoSlide: (after: number) => after > 0,
+    autoSlideStoppable: false,
+    defaultTiming: '',
+    transition: true,
+    transitionSpeed: 'slow',
+    backgroundTransition: 'zoom',
+    autoAnimate: '',
+    autoAnimateEasing: 'linear',
+    autoAnimateDuration: '3',
+    autoAnimateUnmatched: false,
+    margin: 0.4,
+    minScale: 0.95,
+    maxScale: 0.3,
+    center: true,
+    progress: 'none',
+    slideNumber: (after: string, before: string) =>
+        !after.includes('/') && before.includes('/'),
+    showSlideNumber: 'block',
+    hideInactiveCursor: '',
+    hideCursorTime: 'none',
+    viewDistance: (after: number, before: number) => after > before,
+    mobileViewDistance: (after: number, before: number) => after > before,
+    controls: 'none',
+    controlsTutorial: true,
+    controlsLayout: 'edges',
+    controlsBackArrows: 'hidden',
+    fragments: 2,
+    fragmentInURL: (after: string) => !after.endsWith('/0'),
+    autoPlayMedia: 1,
+    preloadIframes: true,
+    previewLinks: true,
+    preventIframeAutoFocus: false,
+};
+
 test.describe('Presentation tab spike (#67)', () => {
     test('every option of the table has a probe, and no probe is orphan', () => {
         const keys = REVEAL_OPTIONS_META.map((m) => m.key as string);
@@ -526,7 +579,38 @@ test.describe('Presentation tab spike (#67)', () => {
         ).toEqual([]);
     });
 
-    test('the default of each option is the one reveal really uses', async ({
+    test('the `default` of each option is what an untouched reveal uses', async ({
+        page,
+    }) => {
+        await page.goto('/index.html');
+        await waitForDeckReady(page);
+        // A second, bare reveal instance: no TalkControl default, no plugin.
+        const bare = await page.evaluate(async () => {
+            const host = document.createElement('div');
+            host.className = 'reveal';
+            host.style.cssText =
+                'position:fixed;left:-9999px;width:10px;height:10px';
+            host.innerHTML = '<div class="slides"><section>x</section></div>';
+            document.body.appendChild(host);
+            const deck = new (window as any).Reveal(host, { embedded: true });
+            await deck.initialize();
+            const config = deck.getConfig();
+            host.remove();
+            return config;
+        });
+
+        const wrong = REVEAL_OPTIONS_META.flatMap((meta) => {
+            const key = meta.key as string;
+            // reveal leaves `preventIframeAutoFocus` undefined, which is off
+            const actual = bare[key] === undefined ? false : bare[key];
+            return actual === meta.default
+                ? []
+                : [`${key}: reveal ${actual} != table ${meta.default}`];
+        });
+        expect(wrong).toEqual([]);
+    });
+
+    test('the demo runs on the TalkControl defaults, else on the table default', async ({
         page,
     }) => {
         await page.goto('/index.html');
@@ -541,7 +625,6 @@ test.describe('Presentation tab spike (#67)', () => {
                 key in TC_REVEAL_DEFAULTS
                     ? (TC_REVEAL_DEFAULTS as Record<string, unknown>)[key]
                     : meta.default;
-            // reveal leaves `preventIframeAutoFocus` undefined, which is off
             const actual = live[key] === undefined ? false : live[key];
             return actual === expected
                 ? []
@@ -597,6 +680,16 @@ test.describe('Presentation tab spike (#67)', () => {
                         after,
                         `${String(meta.key)} should be live: no observable effect without a reload`
                     ).not.toEqual(before);
+                    const wanted = EXPECTED[meta.key as string];
+                    expect(
+                        typeof wanted === 'function'
+                            ? (wanted as (a: unknown, b: unknown) => boolean)(
+                                  after,
+                                  before
+                              )
+                            : JSON.stringify(after) === JSON.stringify(wanted),
+                        `${String(meta.key)}: expected effect, got ${JSON.stringify(after)} (before ${JSON.stringify(before)})`
+                    ).toBe(true);
                 } else {
                     expect(
                         after,
