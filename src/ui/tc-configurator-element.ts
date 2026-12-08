@@ -1,7 +1,48 @@
-import { LitElement, css, html } from 'lit';
+import './tc-presentation-element.js';
+import { LitElement, TemplateResult, css, html } from 'lit';
+import {
+    REVEAL_OPTIONS_META,
+    RevealOptions,
+    isValidRevealOptionValue,
+} from '../addons/tc-reveal-options-meta.js';
+import {
+    clearRevealOptions,
+    loadRevealOptions,
+    saveRevealOptions,
+} from '../utils/reveal-options-storage.js';
 import { customElement, property, state } from 'lit/decorators.js';
+import {
+    effectiveValue,
+    planRevealApply,
+} from '../addons/tc-reveal-options-apply.js';
 import { getFocusableElements, trapTabKey } from '../utils/focus-trap.js';
 import { SlideTreeEntry } from '../models.js';
+
+type RevealValues = Record<string, unknown>;
+
+/**
+ * The tabs of the dialog. One table drives the markup, the keyboard (arrows,
+ * Home, End, roving tabindex) and the typing of the selected tab.
+ */
+const TABS = [
+    {
+        id: 'talk-control',
+        label: 'Talk Control',
+        render: (host: TcConfiguratorElement) => host.renderTalkControlTab(),
+    },
+    {
+        id: 'presentation',
+        label: 'Presentation',
+        render: (host: TcConfiguratorElement) => host.renderPresentationTab(),
+    },
+    {
+        id: 'revealjs',
+        label: 'RevealJS',
+        render: (host: TcConfiguratorElement) => host.renderRevealjsTab(),
+    },
+] as const;
+
+type TabId = (typeof TABS)[number]['id'];
 
 @customElement('tc-configurator-element')
 export class TcConfiguratorElement extends LitElement {
@@ -28,12 +69,53 @@ export class TcConfiguratorElement extends LitElement {
     @property({ type: String })
     defaultI18n: string = '';
 
-    @property({ type: Object })
-    revealOptions: Record<string, unknown> = {};
+    /** Layers 1 to 3 of the reveal options: what the code gives, without the session. */
+    @property({ attribute: false })
+    revealBase: RevealOptions = {};
+
+    /** Names of the query parameters of the URL: they lock the matching options. */
+    @property({ attribute: false })
+    revealUrlKeys: readonly string[] = [];
+
+    /** The live reveal configuration, to show the value a locked option has. */
+    @property({ attribute: false })
+    getRevealConfig: () => RevealOptions = () => ({});
+
+    /** Applies options to the running deck (`Reveal.configure`). */
+    @property({ attribute: false })
+    configureReveal: (options: RevealOptions) => void = () => {};
+
+    /** Reloads the page; replaceable so tests do not navigate. */
+    @property({ attribute: false })
+    reload: () => void = () => window.location.reload();
 
     @state()
-    private selectedTab: 'talk-control' | 'revealjs' = 'talk-control';
+    private selectedTab: TabId = 'talk-control';
     @state() private isApplying = false;
+    /** Session values saved when the dialog opened, then after each Apply. */
+    private savedSession: RevealOptions = {};
+    /** One value per editable reveal option, as shown in the form. */
+    @state() private revealValues: RevealValues = {};
+    /** Talk Control tab edited: theme, language, type or slides need a reload. */
+    private talkControlTouched = false;
+
+    protected willUpdate(changed: Map<PropertyKey, unknown>) {
+        if (changed.has('revealBase')) {
+            this.savedSession = loadRevealOptions();
+            this.revealValues = Object.fromEntries(
+                REVEAL_OPTIONS_META.map(({ key }) => [
+                    key,
+                    effectiveValue(this.revealBase, this.savedSession, key),
+                ])
+            );
+        }
+    }
+
+    private get lockedKeys(): string[] {
+        return REVEAL_OPTIONS_META.map((meta) => meta.key as string).filter(
+            (key) => this.revealUrlKeys.includes(key)
+        );
+    }
 
     render() {
         return html`
@@ -55,67 +137,46 @@ export class TcConfiguratorElement extends LitElement {
                     class="tabs"
                     role="tablist"
                     aria-label="Configuration sections">
-                    <button
-                        type="button"
-                        role="tab"
-                        aria-selected="${this.selectedTab === 'talk-control'}"
-                        aria-controls="talk-control-panel"
-                        id="talk-control-tab"
-                        @click="${() => this.selectTab('talk-control')}"
-                        @keydown="${this.handleTabKeydown}"
-                        class="tab-button ${
-                            this.selectedTab === 'talk-control' ? 'active' : ''
-                        }">
-                        Talk Control
-                    </button>
-                    <button
-                        type="button"
-                        role="tab"
-                        aria-selected="${this.selectedTab === 'revealjs'}"
-                        aria-controls="revealjs-panel"
-                        id="revealjs-tab"
-                        @click="${() => this.selectTab('revealjs')}"
-                        @keydown="${this.handleTabKeydown}"
-                        class="tab-button ${
-                            this.selectedTab === 'revealjs' ? 'active' : ''
-                        }">
-                        RevealJS
-                    </button>
+                    ${TABS.map(
+                        (tab) => html`
+                            <button
+                                type="button"
+                                role="tab"
+                                aria-selected="${this.selectedTab === tab.id}"
+                                aria-controls="${tab.id}-panel"
+                                id="${tab.id}-tab"
+                                tabindex="${
+                                    this.selectedTab === tab.id ? 0 : -1
+                                }"
+                                @click="${() => this.selectTab(tab.id)}"
+                                @keydown="${this.handleTabKeydown}"
+                                class="tab-button ${
+                                    this.selectedTab === tab.id ? 'active' : ''
+                                }">
+                                ${tab.label}
+                            </button>
+                        `
+                    )}
                 </nav>
-                <div class="tab-content">
-                    <div
-                        role="tabpanel"
-                        id="talk-control-panel"
-                        aria-labelledby="talk-control-tab"
-                        ?hidden="${this.selectedTab !== 'talk-control'}">
-                        ${
-                            this.selectedTab === 'talk-control'
-                                ? html`<tc-talk-control-element
-                                      .slides="${this.slides}"
-                                      .theme="${this.theme}"
-                                      .defaultTheme="${this.defaultTheme}"
-                                      .i18n="${this.i18n}"
-                                      .defaultI18n="${this.defaultI18n}"
-                                      .type="${this.type}"
-                                      .defaultType="${this.defaultType}"
-                                      @config-changed="${this.onConfigChanged}">
-                                  </tc-talk-control-element>`
-                                : ''
-                        }
-                    </div>
-                    <div
-                        role="tabpanel"
-                        id="revealjs-panel"
-                        aria-labelledby="revealjs-tab"
-                        ?hidden="${this.selectedTab !== 'revealjs'}">
-                        ${
-                            this.selectedTab === 'revealjs'
-                                ? html`<tc-revealjs-element
-                                      .revealOptions="${this.revealOptions}">
-                                  </tc-revealjs-element>`
-                                : ''
-                        }
-                    </div>
+                <!-- Firefox makes a scrolling container a tab stop of its own, which
+                     the focus trap would not recognise: the panels are the tab stops. -->
+                <div class="tab-content" tabindex="-1">
+                    ${TABS.map(
+                        (tab) => html`
+                            <div
+                                role="tabpanel"
+                                tabindex="0"
+                                id="${tab.id}-panel"
+                                aria-labelledby="${tab.id}-tab"
+                                ?hidden="${this.selectedTab !== tab.id}">
+                                ${
+                                    this.selectedTab === tab.id
+                                        ? tab.render(this)
+                                        : ''
+                                }
+                            </div>
+                        `
+                    )}
                 </div>
                 <button
                     id="applyChange"
@@ -133,7 +194,46 @@ export class TcConfiguratorElement extends LitElement {
         `;
     }
 
-    selectTab(tab: 'talk-control' | 'revealjs') {
+    renderTalkControlTab(): TemplateResult {
+        return html`<tc-talk-control-element
+            .slides="${this.slides}"
+            .theme="${this.theme}"
+            .defaultTheme="${this.defaultTheme}"
+            .i18n="${this.i18n}"
+            .defaultI18n="${this.defaultI18n}"
+            .type="${this.type}"
+            .defaultType="${this.defaultType}"
+            @config-changed="${this.onConfigChanged}"
+            @slides-changed="${this.markTalkControlTouched}">
+        </tc-talk-control-element>`;
+    }
+
+    renderPresentationTab(): TemplateResult {
+        const locked = this.lockedKeys;
+        const config = this.getRevealConfig() as RevealValues;
+        return html`<tc-presentation-element
+            .base="${this.revealBase}"
+            .values="${this.revealValues}"
+            .lockedKeys="${locked}"
+            .lockedValues="${Object.fromEntries(
+                locked.map((key) => [key, config[key]])
+            )}"
+            .lang="${this.i18n || this.defaultI18n}"
+            @option-changed="${this.onOptionChanged}"
+            @reset-session="${this.resetSession}">
+        </tc-presentation-element>`;
+    }
+
+    renderRevealjsTab(): TemplateResult {
+        // The shortcuts depend on the navigation mode chosen in "Presentation"
+        return html`<tc-revealjs-element
+            .revealOptions="${{
+                navigationMode: this.revealValues['navigationMode'],
+            }}">
+        </tc-revealjs-element>`;
+    }
+
+    selectTab(tab: TabId) {
         this.selectedTab = tab;
 
         this.updateComplete.then(() => {
@@ -145,41 +245,34 @@ export class TcConfiguratorElement extends LitElement {
     }
 
     private handleTabKeydown(event: KeyboardEvent) {
-        const tabs = ['talk-control', 'revealjs'] as const;
-        // Both tabs are tab stops: arrow keys move from the focused tab,
-        // which is not necessarily the selected one.
+        const ids = TABS.map((tab) => tab.id);
         const focusedTab = (event.currentTarget as HTMLElement).id.replace(
             /-tab$/,
             ''
-        ) as (typeof tabs)[number];
-        const currentIndex = tabs.indexOf(focusedTab);
+        ) as TabId;
+        const currentIndex = ids.indexOf(focusedTab);
 
+        let target: number;
         switch (event.key) {
             case 'ArrowLeft':
-            case 'ArrowUp': {
-                event.preventDefault();
-                const prevIndex =
-                    currentIndex === 0 ? tabs.length - 1 : currentIndex - 1;
-                this.selectTab(tabs[prevIndex]);
+            case 'ArrowUp':
+                target = (currentIndex - 1 + ids.length) % ids.length;
                 break;
-            }
             case 'ArrowRight':
-            case 'ArrowDown': {
-                event.preventDefault();
-                const nextIndex =
-                    currentIndex === tabs.length - 1 ? 0 : currentIndex + 1;
-                this.selectTab(tabs[nextIndex]);
+            case 'ArrowDown':
+                target = (currentIndex + 1) % ids.length;
                 break;
-            }
             case 'Home':
-                event.preventDefault();
-                this.selectTab(tabs[0]);
+                target = 0;
                 break;
             case 'End':
-                event.preventDefault();
-                this.selectTab(tabs[tabs.length - 1]);
+                target = ids.length - 1;
                 break;
+            default:
+                return;
         }
+        event.preventDefault();
+        this.selectTab(ids[target]);
     }
 
     /**
@@ -209,29 +302,88 @@ export class TcConfiguratorElement extends LitElement {
 
     private onConfigChanged = (e: CustomEvent) => {
         const { theme, i18n, type } = e.detail;
+        this.talkControlTouched = true;
 
         this.theme = theme;
         this.i18n = i18n;
         this.type = type;
     };
 
+    private markTalkControlTouched = () => {
+        this.talkControlTouched = true;
+    };
+
+    private onOptionChanged = (
+        e: CustomEvent<{ key: string; value: unknown }>
+    ) => {
+        this.revealValues = {
+            ...this.revealValues,
+            [e.detail.key]: e.detail.value,
+        };
+    };
+
     /**
-     * Handler method that deals with the apply button. it will refresh the page
+     * Reset: forget what this session changed, then reload so the page starts
+     * again from what the code gives.
+     */
+    private resetSession = () => {
+        clearRevealOptions();
+        this.reload();
+    };
+
+    /**
+     * Apply: saves the gaps with the code value in the session storage,
+     * applies the changed `live` options with `Reveal.configure()`, and only
+     * reloads when an option that needs it changed, or the Talk Control tab
+     * was edited (theme, language, type, slides).
      */
     applyConfiguration() {
         if (this.isApplying) return;
         try {
             this.isApplying = true;
-            // Construct the url
-            const newUrl = this.buildConfigurationUrl();
 
-            // Apply the new url
-            history.pushState(
-                { theme: this.theme, language: this.i18n, type: this.type },
-                '',
-                newUrl
-            );
-            window.location.reload();
+            // An invalid value (eg. out of its bounds) is left as it was.
+            const next: RevealValues = {};
+            for (const { key } of REVEAL_OPTIONS_META) {
+                const value = this.revealValues[key];
+                next[key] = isValidRevealOptionValue(key, value)
+                    ? value
+                    : effectiveValue(this.revealBase, this.savedSession, key);
+            }
+
+            const plan = planRevealApply({
+                base: this.revealBase,
+                saved: this.savedSession,
+                next,
+                lockedKeys: new Set(this.lockedKeys),
+            });
+
+            if (Object.keys(plan.session).length > 0) {
+                saveRevealOptions(plan.session, this.revealBase);
+            } else {
+                clearRevealOptions();
+            }
+            this.savedSession = plan.session;
+
+            if (Object.keys(plan.live).length > 0) {
+                this.configureReveal(plan.live);
+            }
+
+            if (plan.reload || this.talkControlTouched) {
+                const newUrl = this.buildConfigurationUrl();
+                history.pushState(
+                    {
+                        theme: this.theme,
+                        language: this.i18n,
+                        type: this.type,
+                    },
+                    '',
+                    newUrl
+                );
+                this.reload();
+            } else {
+                this.closeUI();
+            }
         } catch (error) {
             console.error('Error applying configuration:', error);
         } finally {

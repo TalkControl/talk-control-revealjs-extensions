@@ -98,7 +98,7 @@ export const ThemeInitializer = {
         const slides = slidesFactory(showType);
 
         // Init the uiConfig
-        new TcUiConfig(
+        const uiConfig = new TcUiConfig(
             slides,
             tcI18nOptions.defaultLang ?? DEFAULT_LANGUAGE,
             tcThemeOptions.defaultTheme ?? DEFAULT_THEME,
@@ -155,11 +155,18 @@ export const ThemeInitializer = {
 
         // The URL (last layer) is applied by Reveal.initialize() itself:
         // never apply the session layer with Reveal.configure() afterwards.
-        const { merged } = resolveRevealOptions({
+        const urlKeys = [...new URLSearchParams(window.location.search).keys()];
+        const { merged, base } = resolveRevealOptions({
             revealOptions,
             dataLayer,
             session: loadRevealOptions(),
-            urlKeys: [...new URLSearchParams(window.location.search).keys()],
+            urlKeys,
+        });
+        uiConfig.setRevealBinding({
+            base,
+            urlKeys,
+            getConfig: () => Reveal.getConfig(),
+            configure: (options) => Reveal.configure(options),
         });
 
         // Init the Reveal Engine

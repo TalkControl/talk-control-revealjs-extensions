@@ -111,7 +111,7 @@ Precedence, from the weakest to the strongest:
 1. TalkControl defaults
 2. `revealOptions`
 3. `data-*` attributes on `.slides` (`data-show-notes`, `data-pdf-max-pages-per-slide`, `data-pdf-dont-separate-fragments`)
-4. options saved for the session (the future "Presentation" tab of the configurator writes them in `sessionStorage`, key `tc:reveal-options:<pathname>`, ignored with `?receiver` and `?print-pdf`)
+4. options saved for the session (the "Presentation" tab of the configurator writes them in `sessionStorage`, key `tc:reveal-options:<pathname>`, ignored with `?receiver` and `?print-pdf`, see [Presentation tab](#presentation-tab))
 5. the URL query string (`?transition=zoom`), applied by reveal.js itself
 
 Notes:
@@ -119,6 +119,19 @@ Notes:
 - `plugins` is ignored in `revealOptions` (a warning is logged): use the `plugins` option of `init`.
 - With `keyboard: false`, all reveal shortcuts are off, including `C` that opens the configurator: a warning is logged. The configurator button stays available.
 - The configurator keeps the other URL parameters when it applies a change.
+
+## Presentation tab
+
+Press `C`, then open the **Presentation** tab: it edits 40 reveal options of the running deck, grouped as Navigation, Transitions, Display, Controls, Fragments, Media and Advanced (the first two are open, the others collapsed). Each field has a label, a description and the value the code gives ("Code value"). The texts are French when the deck language (`data-lang`, `lang`) is `fr`, English otherwise.
+
+- **Apply Changes** (one button for the whole dialog). It saves in `sessionStorage` only the options that differ from what the page gives without the session layer, applies the changed ones with `Reveal.configure()` and closes the dialog. The page reloads only when an option marked **R** changed (for now `showHiddenSlides`, which reveal reads once at start-up), or when the Talk Control tab was edited (theme, language, type, slides).
+- **The counter** "N changed for this session" counts the options that differ from the code value.
+- **Reset** removes the saved options and reloads the page: the deck starts again from `TC_REVEAL_DEFAULTS` and `revealOptions`.
+- **Persistence**: per deck (the pathname is in the key) and per browser tab, as `sessionStorage` is. It survives a reload and is gone when the tab closes. The speaker view (`?receiver`) and `?print-pdf` neither read nor write it.
+- **URL lock**: an option present in the query string (`?loop=true`, `?transition=zoom`) wins over everything, including the session. Its field is disabled, shows the URL value and says "Set by the URL" with a lock icon. Remove the parameter from the address to edit it again.
+- **Not editable**: `keyboard` (switching it off would disable the `C` key that opens this dialog), `plugins`, `pdf*`, `view`, `embedded`, `hash` and `history`, `width` and `height` (the theme is tuned for 1920x1080), and the options that take a function. Set them in `revealOptions`.
+
+Which options apply without a reload was measured, not assumed (`e2e/reveal-options-live.spec.ts`): reveal re-reads its configuration, and rebinds its listeners, on every `Reveal.configure()`. `showHiddenSlides` is the exception, hidden slides are removed from the page once, at start-up.
 
 # Theme
 

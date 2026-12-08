@@ -7,6 +7,7 @@ import { RevealPlugin } from 'reveal.js';
 import { RevealPluginFactory } from 'reveal.js';
 import { RootPart } from 'lit-html';
 import { TemplateResult } from 'lit-html';
+import { TemplateResult as TemplateResult_2 } from 'lit';
 
 export declare function featherIconPack(): MarkedTcIconsOptions;
 
@@ -139,7 +140,8 @@ export { RevealApi }
 export { RevealConfig }
 
 declare interface RevealConfig_2 {
-    navigationMode?: 'linear' | 'grid';
+    /** Chosen in the "Presentation" tab; only changes which shortcuts are listed. */
+    navigationMode?: unknown;
 }
 
 export declare interface RevealMarkdownPlugin {
@@ -168,6 +170,26 @@ export declare interface SlideTreeEntry {
     index: number;
     check: boolean;
 }
+
+declare type TabId = (typeof TABS)[number]['id'];
+
+/**
+ * The tabs of the dialog. One table drives the markup, the keyboard (arrows,
+ * Home, End, roving tabindex) and the typing of the selected tab.
+ */
+declare const TABS: readonly [{
+    readonly id: "talk-control";
+    readonly label: "Talk Control";
+    readonly render: (host: TcConfiguratorElement) => TemplateResult_2;
+}, {
+    readonly id: "presentation";
+    readonly label: "Presentation";
+    readonly render: (host: TcConfiguratorElement) => TemplateResult_2;
+}, {
+    readonly id: "revealjs";
+    readonly label: "RevealJS";
+    readonly render: (host: TcConfiguratorElement) => TemplateResult_2;
+}];
 
 declare interface TalkControlMarkedOptions {
     fontIcons?: MarkedTcIconsOptions[];
@@ -238,11 +260,31 @@ export declare class TcConfiguratorElement extends LitElement {
     defaultType: string;
     i18n: string;
     defaultI18n: string;
-    revealOptions: Record<string, unknown>;
+    /** Layers 1 to 3 of the reveal options: what the code gives, without the session. */
+    revealBase: RevealOptions;
+    /** Names of the query parameters of the URL: they lock the matching options. */
+    revealUrlKeys: readonly string[];
+    /** The live reveal configuration, to show the value a locked option has. */
+    getRevealConfig: () => RevealOptions;
+    /** Applies options to the running deck (`Reveal.configure`). */
+    configureReveal: (options: RevealOptions) => void;
+    /** Reloads the page; replaceable so tests do not navigate. */
+    reload: () => void;
     private selectedTab;
     private isApplying;
-    render(): TemplateResult<1>;
-    selectTab(tab: 'talk-control' | 'revealjs'): void;
+    /** Session values saved when the dialog opened, then after each Apply. */
+    private savedSession;
+    /** One value per editable reveal option, as shown in the form. */
+    private revealValues;
+    /** Talk Control tab edited: theme, language, type or slides need a reload. */
+    private talkControlTouched;
+    protected willUpdate(changed: Map<PropertyKey, unknown>): void;
+    private get lockedKeys();
+    render(): TemplateResult_2<1>;
+    renderTalkControlTab(): TemplateResult_2;
+    renderPresentationTab(): TemplateResult_2;
+    renderRevealjsTab(): TemplateResult_2;
+    selectTab(tab: TabId): void;
     private handleTabKeydown;
     /**
      * Focus trap: keeps Tab / Shift+Tab navigation inside the dialog so it
@@ -258,8 +300,18 @@ export declare class TcConfiguratorElement extends LitElement {
      */
     private focusFirstElement;
     private onConfigChanged;
+    private markTalkControlTouched;
+    private onOptionChanged;
     /**
-     * Handler method that deals with the apply button. it will refresh the page
+     * Reset: forget what this session changed, then reload so the page starts
+     * again from what the code gives.
+     */
+    private resetSession;
+    /**
+     * Apply: saves the gaps with the code value in the session storage,
+     * applies the changed `live` options with `Reveal.configure()`, and only
+     * reloads when an option that needs it changed, or the Talk Control tab
+     * was edited (theme, language, type, slides).
      */
     applyConfiguration(): void;
     private buildConfigurationUrl;
@@ -313,7 +365,6 @@ export declare class TcRevealjsElement extends LitElement {
     protected firstUpdated(): void;
     protected updated(changedProperties: Map<string | number | symbol, unknown>): void;
     private updateShortcuts;
-    private handleNavigationModeChange;
     private handleShortcutChange;
     render(): TemplateResult<1>;
     renderFooterEdit(): TemplateResult<1>;
@@ -534,6 +585,13 @@ export { }
 declare global {
     interface HTMLElementTagNameMap {
         'tc-configurator-element': TcConfiguratorElement;
+    }
+}
+
+
+declare global {
+    interface HTMLElementTagNameMap {
+        'tc-presentation-element': TcPresentationElement;
     }
 }
 

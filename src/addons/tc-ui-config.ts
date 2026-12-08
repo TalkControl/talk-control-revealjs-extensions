@@ -1,7 +1,18 @@
 import { SlidePath, SlideTreeEntry } from '../models';
 import { html, render } from 'lit-html';
+import type { RevealOptions } from './tc-reveal-options-meta';
 import { _handle_parameter } from '../utils/helper';
 import { getSlidesSelected } from '../utils/storage-service';
+
+/** What the "Presentation" tab needs to edit the reveal options. */
+export interface TcUiRevealBinding {
+    /** Layers 1 to 3 (see `resolveRevealOptions`). */
+    base: RevealOptions;
+    /** Query parameters of the URL, they lock the matching options. */
+    urlKeys: readonly string[];
+    getConfig: () => RevealOptions;
+    configure: (options: RevealOptions) => void;
+}
 
 export class TcUiConfig {
     private state: {
@@ -16,6 +27,8 @@ export class TcUiConfig {
     };
 
     /** The element focus should return to once the dialog closes. */
+    private revealBinding: TcUiRevealBinding | null = null;
+
     private previouslyFocusedElement: HTMLElement | null = null;
     /** Siblings of the dialog's container that were made `inert` while it is open. */
     private inertedElements: HTMLElement[] = [];
@@ -50,6 +63,14 @@ export class TcUiConfig {
 
         this.initModes();
         this.createTriggerButton();
+    }
+
+    /**
+     * Gives the Presentation tab what it edits. Called once the reveal options
+     * are resolved, which happens after the UI is created.
+     */
+    setRevealBinding(binding: TcUiRevealBinding) {
+        this.revealBinding = binding;
     }
 
     /**
@@ -281,6 +302,14 @@ export class TcUiConfig {
                     .defaultType="${this.state.defaultType}"
                     .i18n="${this.state.language}"
                     .defaultI18n="${this.state.defaultLanguage}"
+                    .revealBase="${this.revealBinding?.base ?? {}}"
+                    .revealUrlKeys="${this.revealBinding?.urlKeys ?? []}"
+                    .getRevealConfig="${
+                        this.revealBinding?.getConfig ?? (() => ({}))
+                    }"
+                    .configureReveal="${
+                        this.revealBinding?.configure ?? (() => {})
+                    }"
                     @close-ui="${() =>
                         this.closeUI()}"></tc-configurator-element>
             `,

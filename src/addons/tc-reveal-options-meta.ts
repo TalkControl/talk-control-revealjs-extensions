@@ -20,9 +20,9 @@ type OptionValue = string | number | boolean | null;
  * by `revealOptions`, it just has no entry here (and is therefore never
  * read from, nor written to, the session storage).
  *
- * `apply` is conservative: `live` means reading `Reveal.configure()` shows
- * the option is re-read on the fly, `reload` means doubt or init-only.
- * Neither verdict is proven by an end-to-end test yet (see the spike in #67).
+ * `apply` is proven, not assumed: `live` means `Reveal.configure()` makes the
+ * change visible without a reload (`e2e/reveal-options-live.spec.ts` checks
+ * an observable effect for each one), `reload` means it needs a new page.
  */
 export interface RevealOptionMeta {
     key: keyof RevealOptions;
@@ -39,6 +39,12 @@ export interface RevealOptionMeta {
     allowNull?: boolean;
     group: RevealOptionGroup;
     apply: 'live' | 'reload';
+    /**
+     * Value reveal uses when nothing sets the option (reveal 6.0.2). The UI
+     * needs it to tell "same as the code" from "changed" when the code does
+     * not set the option; a TalkControl default or `revealOptions` wins.
+     */
+    default: OptionValue;
     /** Option or value only available from this reveal version. */
     since?: '6.0';
 }
@@ -48,6 +54,7 @@ const TRANSITIONS = ['none', 'fade', 'slide', 'convex', 'concave', 'zoom'];
 const bool = (
     key: keyof RevealOptions,
     group: RevealOptionGroup,
+    defaultValue: boolean,
     apply: 'live' | 'reload' = 'live',
     since?: '6.0'
 ): RevealOptionMeta => ({
@@ -56,12 +63,14 @@ const bool = (
     control: 'switch',
     group,
     apply,
+    default: defaultValue,
     ...(since ? { since } : {}),
 });
 
 const num = (
     key: keyof RevealOptions,
     group: RevealOptionGroup,
+    defaultValue: number | null,
     bounds: Pick<RevealOptionMeta, 'min' | 'max' | 'step'>,
     extra: Pick<RevealOptionMeta, 'allowFalse' | 'allowNull'> = {},
     apply: 'live' | 'reload' = 'live'
@@ -71,6 +80,7 @@ const num = (
     control: 'number',
     group,
     apply,
+    default: defaultValue,
     ...bounds,
     ...extra,
 });
@@ -79,89 +89,123 @@ const select = (
     key: keyof RevealOptions,
     group: RevealOptionGroup,
     values: readonly OptionValue[],
-    type: RevealOptionMeta['type'] = 'string'
+    defaultValue: OptionValue,
+    type: RevealOptionMeta['type'] = 'string',
+    apply: 'live' | 'reload' = 'live'
 ): RevealOptionMeta => ({
     key,
     type,
     control: 'select',
     values,
     group,
-    apply: 'live',
+    apply,
+    default: defaultValue,
 });
 
 export const REVEAL_OPTIONS_META: readonly RevealOptionMeta[] = [
     // Navigation (11)
-    select('navigationMode', 'navigation', ['default', 'linear', 'grid']),
-    bool('loop', 'navigation'),
-    bool('rtl', 'navigation'),
-    bool('mouseWheel', 'navigation'),
-    bool('touch', 'navigation'),
-    bool('overview', 'navigation'),
-    bool('help', 'navigation'),
-    bool('pause', 'navigation'),
-    num('autoSlide', 'navigation', { min: 0, step: 100 }, { allowFalse: true }),
-    bool('autoSlideStoppable', 'navigation'),
+    select(
+        'navigationMode',
+        'navigation',
+        ['default', 'linear', 'grid'],
+        'default'
+    ),
+    bool('loop', 'navigation', false),
+    bool('rtl', 'navigation', false),
+    bool('mouseWheel', 'navigation', false),
+    bool('touch', 'navigation', true),
+    bool('overview', 'navigation', true),
+    bool('help', 'navigation', true),
+    bool('pause', 'navigation', true),
+    num(
+        'autoSlide',
+        'navigation',
+        0,
+        { min: 0, step: 100 },
+        { allowFalse: true }
+    ),
+    bool('autoSlideStoppable', 'navigation', true),
     num(
         'defaultTiming',
         'navigation',
+        null,
         { min: 0, step: 1 },
         { allowNull: true }
     ),
 
     // Transitions (7)
-    select('transition', 'transitions', TRANSITIONS),
-    select('transitionSpeed', 'transitions', ['default', 'fast', 'slow']),
-    select('backgroundTransition', 'transitions', TRANSITIONS),
-    bool('autoAnimate', 'transitions'),
-    select('autoAnimateEasing', 'transitions', [
-        'ease',
-        'linear',
-        'ease-in',
-        'ease-out',
-        'ease-in-out',
-    ]),
-    num('autoAnimateDuration', 'transitions', { min: 0, max: 10, step: 0.1 }),
-    bool('autoAnimateUnmatched', 'transitions'),
+    select('transition', 'transitions', TRANSITIONS, 'slide'),
+    select(
+        'transitionSpeed',
+        'transitions',
+        ['default', 'fast', 'slow'],
+        'default'
+    ),
+    select('backgroundTransition', 'transitions', TRANSITIONS, 'fade'),
+    bool('autoAnimate', 'transitions', true),
+    select(
+        'autoAnimateEasing',
+        'transitions',
+        ['ease', 'linear', 'ease-in', 'ease-out', 'ease-in-out'],
+        'ease'
+    ),
+    num('autoAnimateDuration', 'transitions', 1, {
+        min: 0,
+        max: 10,
+        step: 0.1,
+    }),
+    bool('autoAnimateUnmatched', 'transitions', true),
 
-    // Display (12). width and height are doubtful (CSS variables, layout of
-    // the backgrounds and of the markdown): reload until proven live.
-    num('width', 'display', { min: 1, step: 1 }, {}, 'reload'),
-    num('height', 'display', { min: 1, step: 1 }, {}, 'reload'),
-    num('margin', 'display', { min: 0, max: 1, step: 0.01 }),
-    num('minScale', 'display', { min: 0.01, max: 10, step: 0.1 }),
-    num('maxScale', 'display', { min: 0.01, max: 10, step: 0.1 }),
-    bool('center', 'display'),
-    bool('progress', 'display'),
+    // Display (10). `width` and `height` are not editable: the TalkControl
+    // theme is tuned for 1920x1080, they stay a code-only setting.
+    // `showHiddenSlides` needs a reload: reveal removes the hidden slides from
+    // the DOM once, at start-up (measured by e2e/reveal-options-live.spec.ts).
+    num('margin', 'display', 0.04, { min: 0, max: 1, step: 0.01 }),
+    num('minScale', 'display', 0.2, { min: 0.01, max: 10, step: 0.1 }),
+    num('maxScale', 'display', 2, { min: 0.01, max: 10, step: 0.1 }),
+    bool('center', 'display', true),
+    bool('progress', 'display', true),
     select(
         'slideNumber',
         'display',
         [false, true, 'h.v', 'h/v', 'c', 'c/t'],
+        false,
         'string'
     ),
-    select('showSlideNumber', 'display', ['all', 'print', 'speaker']),
-    bool('hideInactiveCursor', 'display'),
-    num('hideCursorTime', 'display', { min: 0, step: 100 }),
-    bool('showHiddenSlides', 'display', 'reload'),
+    select('showSlideNumber', 'display', ['all', 'print', 'speaker'], 'all'),
+    bool('hideInactiveCursor', 'display', true),
+    num('hideCursorTime', 'display', 5000, { min: 0, step: 100 }),
+    bool('showHiddenSlides', 'display', false, 'reload'),
 
     // Advanced (2)
-    num('viewDistance', 'advanced', { min: 0, max: 20, step: 1 }),
-    num('mobileViewDistance', 'advanced', { min: 0, max: 20, step: 1 }),
+    num('viewDistance', 'advanced', 3, { min: 0, max: 20, step: 1 }),
+    num('mobileViewDistance', 'advanced', 2, { min: 0, max: 20, step: 1 }),
 
     // Controls (4)
-    select('controls', 'controls', [true, false, 'speaker'], 'string'),
-    bool('controlsTutorial', 'controls'),
-    select('controlsLayout', 'controls', ['bottom-right', 'edges']),
-    select('controlsBackArrows', 'controls', ['faded', 'hidden', 'visible']),
+    select('controls', 'controls', [true, false, 'speaker'], true, 'string'),
+    bool('controlsTutorial', 'controls', true),
+    select(
+        'controlsLayout',
+        'controls',
+        ['bottom-right', 'edges'],
+        'bottom-right'
+    ),
+    select(
+        'controlsBackArrows',
+        'controls',
+        ['faded', 'hidden', 'visible'],
+        'faded'
+    ),
 
     // Fragments (2)
-    bool('fragments', 'fragments'),
-    bool('fragmentInURL', 'fragments'),
+    bool('fragments', 'fragments', true),
+    bool('fragmentInURL', 'fragments', true),
 
     // Media (3 + preventIframeAutoFocus, reveal 6)
-    select('autoPlayMedia', 'media', [null, true, false], 'tristate'),
-    select('preloadIframes', 'media', [null, true, false], 'tristate'),
-    bool('previewLinks', 'media'),
-    bool('preventIframeAutoFocus', 'media', 'live', '6.0'),
+    select('autoPlayMedia', 'media', [null, true, false], null, 'tristate'),
+    select('preloadIframes', 'media', [null, true, false], null, 'tristate'),
+    bool('previewLinks', 'media', false),
+    bool('preventIframeAutoFocus', 'media', false, 'live', '6.0'),
 ];
 
 /** Keys the session layer is allowed to carry. */
