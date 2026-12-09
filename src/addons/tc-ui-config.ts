@@ -200,7 +200,8 @@ export class TcUiConfig {
      * Callback of the `C` binding: opens the slide selector on a plain
      * keydown, no modifier (copy shortcuts Ctrl/Cmd+C, Alt, Shift), not an
      * auto-repeat, and not while the user is typing in an input-like element.
-     * An already open UI is `openUI()`'s guard, the only one.
+     * An already open UI is left alone: no `preventDefault`, so the key
+     * keeps its normal effect (`openUI()` has the same guard for the button).
      * Reveal's `triggerKey()` calls it with a bare `{ keyCode }`: every use of
      * the event is optional.
      * Reveal already ignores `input`, `textarea`, `contenteditable` and the
@@ -216,6 +217,7 @@ export class TcUiConfig {
             !e.metaKey &&
             !e.altKey &&
             !e.repeat &&
+            !this.state.show &&
             !isEditableTarget(e)
         ) {
             e.preventDefault?.();

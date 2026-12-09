@@ -305,6 +305,21 @@ describe('TcUiConfig', () => {
             expect(render).toHaveBeenCalledTimes(1);
         });
 
+        it('leaves the key alone (no preventDefault) when the UI is already open', () => {
+            vi.spyOn(tcUiConfig, 'resetOrCreateUI').mockImplementation(
+                () => {}
+            );
+            tcUiConfig.openFromShortcut(new KeyboardEvent('keydown'));
+            const second = new KeyboardEvent('keydown', {
+                key: 'c',
+                cancelable: true,
+            });
+
+            tcUiConfig.openFromShortcut(second);
+
+            expect(second.defaultPrevented).toBe(false);
+        });
+
         it('should not open UI on an auto-repeated "c" keydown', () => {
             tcUiConfig.openFromShortcut(
                 new KeyboardEvent('keydown', { key: 'c', repeat: true })
