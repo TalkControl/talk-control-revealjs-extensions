@@ -1,5 +1,6 @@
 import { SlidePath, SlideTreeEntry } from '../models';
 import { html, render } from 'lit-html';
+import type Reveal from 'reveal.js';
 import type { RevealOptions } from './tc-reveal-options-meta';
 import { _handle_parameter } from '../utils/helper';
 import { getSlidesSelected } from '../utils/storage-service';
@@ -13,6 +14,9 @@ export interface TcUiRevealBinding {
     getConfig: () => RevealOptions;
     configure: (options: RevealOptions) => void;
 }
+
+/** What `registerShortcut` needs from reveal (the real API, typed by reveal). */
+export type TcShortcutHost = Pick<typeof Reveal, 'addKeyBinding'>;
 
 export class TcUiConfig {
     private state: {
@@ -52,13 +56,9 @@ export class TcUiConfig {
         this.init();
     }
     init() {
-        // Add listener to open the slide selector
-        // `C` opens on keydown, not keyup: on keyup, the modifier state
-        // depends on which key of Ctrl+C / Cmd+C is released first, so a
-        // `!e.ctrlKey && !e.metaKey` guard is unreliable (issue #139).
-        document.body.addEventListener('keydown', (e) =>
-            this._keyDownHandler(e)
-        );
+        // The `C` key is not listened to here: it goes through
+        // `Reveal.addKeyBinding` (see `registerShortcut`), once reveal is
+        // initialized. Only the closing key stays a direct listener.
         document.body.addEventListener('keyup', (e) => this._keyUpHandler(e));
 
         this.initModes();
@@ -71,6 +71,26 @@ export class TcUiConfig {
      */
     setRevealBinding(binding: TcUiRevealBinding) {
         this.revealBinding = binding;
+    }
+
+    /**
+     * Registers the `C` key with reveal, so reveal lists it in its help
+     * overlay (`?`). Call it once `Reveal.initialize()` has resolved:
+     * before that, `Reveal.addKeyBinding` does not exist (it throws).
+     * Nothing reaches the callback when the consumer sets `keyboard: false`,
+     * in the `?print-pdf` view (reveal unbinds its keyboard there), or when
+     * the focus is in an iframe: the visible button stays the way in (a
+     * warning says so for `keyboard: false`, see `resolveRevealOptions`).
+     */
+    registerShortcut(reveal: TcShortcutHost): void {
+        reveal.addKeyBinding(
+            {
+                keyCode: 67,
+                key: 'C',
+                description: 'Open the TalkControl configurator',
+            },
+            (e) => this.openFromShortcut(e)
+        );
     }
 
     /**
@@ -177,14 +197,17 @@ export class TcUiConfig {
     }
 
     /**
-     * Handler that opens the slide selector on a plain `C` keydown: no
-     * modifier (copy shortcuts Ctrl/Cmd+C, Alt, Shift), not an auto-repeat,
-     * and not while the user is typing in an input-like element.
+     * Callback of the `C` binding: opens the slide selector on a plain
+     * keydown, no modifier (copy shortcuts Ctrl/Cmd+C, Alt, Shift), not an
+     * auto-repeat, and not while the user is typing in an input-like element.
+     * Reveal already ignores `input`, `textarea`, `contenteditable` and the
+     * modifiers; the guards stay because `select` is not covered by reveal
+     * and the callback must hold on its own (issue #139: on keyup the
+     * modifier state is unreliable, hence keydown).
      * @param {*} e keydown event
      */
-    _keyDownHandler(e: KeyboardEvent) {
+    openFromShortcut(e: KeyboardEvent) {
         if (
-            (e.key === 'c' || e.key === 'C') &&
             !e.ctrlKey &&
             !e.shiftKey &&
             !e.metaKey &&

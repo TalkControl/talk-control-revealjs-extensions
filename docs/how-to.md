@@ -91,7 +91,7 @@ You can also override these settings via the URL: `?data-type=on-stage&data-lang
 
 ## UI Configuration
 
-Press the `C` key to open the configuration interface and change these settings live.
+Press the `C` key to open the configuration interface and change these settings live. The same button is always on screen (the gear), for the cases where the key does nothing (see [Keyboard shortcuts](#keyboard-shortcuts)).
 
 ## Reveal options
 
@@ -117,8 +117,47 @@ Precedence, from the weakest to the strongest:
 Notes:
 
 - `plugins` is ignored in `revealOptions` (a warning is logged): use the `plugins` option of `init`.
-- With `keyboard: false`, all reveal shortcuts are off, including `C` that opens the configurator: a warning is logged. The configurator button stays available.
+- `keyboard` is passed to reveal.js untouched (`false`, or an object of your own bindings, see [Keyboard shortcuts](#keyboard-shortcuts)). With `keyboard: false`, all reveal shortcuts are off, including `C` that opens the configurator: a warning is logged and the gear button stays available.
 - The configurator keeps the other URL parameters when it applies a change.
+
+## Keyboard shortcuts
+
+`C` opens the configurator. It is registered with `Reveal.addKeyBinding`, like any shortcut of your own, so reveal lists it in its help overlay (`?`) as "C: Open the TalkControl configurator". Its callback ignores a plain `C` typed in a field (`input`, `textarea`, `select`, `contenteditable`), `Ctrl`/`Cmd`/`Alt`/`Shift` + `C` (copy) and key repeat. Pressing `C` again while the configurator is open changes nothing, `Escape` closes it.
+
+When `C` does nothing, the gear button (bottom of the page) still opens the configurator:
+
+- `keyboard: false` in `revealOptions` (a console warning says so),
+- `?print-pdf` (reveal removes its whole keyboard in the print view),
+- the focus is inside an iframe of a slide (the key events never reach the deck).
+
+Add your own shortcuts the way reveal documents them, after `ThemeInitializer.init()` resolves (the `Reveal` export of the library is the same instance):
+
+```ts
+import {
+    Reveal,
+    ThemeInitializer,
+} from '@talk-control/talk-control-revealjs-extensions';
+
+await ThemeInitializer.init({ slidesFactory });
+
+// Listed in the help overlay (`?`) because of the `key` and `description`.
+Reveal.addKeyBinding(
+    { keyCode: 86, key: 'V', description: 'Play or pause the current video' },
+    () => {
+        const video =
+            document.querySelector<HTMLVideoElement>('.present video');
+        if (video) video.paused ? video.play() : video.pause();
+    }
+);
+```
+
+or, as a map, with `revealOptions.keyboard` (`{ keyCode: action }`, an action is a reveal method name or a function; no description in the help overlay, and an entry for `67` would replace the `C` binding):
+
+```ts
+revealOptions: { keyboard: { 80: 'prev' } }
+```
+
+The library binds no key to `Space`: reveal keeps its default (next slide). A play/pause video shortcut on `Space` was dropped (#18): it would take the key away from navigation, and it is a few lines in your own deck as above.
 
 ## Presentation tab
 
@@ -130,7 +169,7 @@ Press `C`, then open the **Presentation** tab: it edits 40 reveal options of the
 - **Reset** removes the saved options and reloads the page: the deck starts again from `TC_REVEAL_DEFAULTS` and `revealOptions`.
 - **Persistence**: per deck (the pathname is in the key) and per browser tab, as `sessionStorage` is. It survives a reload and is gone when the tab closes. The speaker view (`?receiver`) and `?print-pdf` neither read, write nor clear it.
 - **URL lock**: an option present in the query string as `key=value` (`?loop=true`, `?transition=zoom`; a bare `?transition` is ignored by reveal and does not lock) wins over everything, including the session. Its field is disabled, shows the URL value and says "Set by the URL" with a lock icon. Remove the parameter from the address to edit it again.
-- **Not editable**: `keyboard` (switching it off would disable the `C` key that opens this dialog), `plugins`, `pdf*`, `view`, `embedded`, `hash` and `history`, `width` and `height` (the theme is tuned for 1920x1080), and the options that take a function. Set them in `revealOptions`.
+- **Not editable**: `keyboard` (switching it off would disable the `C` key that opens this dialog, see [Keyboard shortcuts](#keyboard-shortcuts)), `plugins`, `pdf*`, `view`, `embedded`, `hash` and `history`, `width` and `height` (the theme is tuned for 1920x1080), and the options that take a function. Set them in `revealOptions`.
 
 Which options apply without a reload was measured, not assumed (`e2e/reveal-options-live.spec.ts`): reveal re-reads its configuration, and rebinds its listeners, on every `Reveal.configure()`. `showHiddenSlides` is the exception, hidden slides are removed from the page once, at start-up.
 

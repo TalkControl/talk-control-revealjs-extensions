@@ -4,6 +4,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_TYPE } from './utils/const';
 import Reveal from 'reveal.js';
+import { TcUiConfig } from './addons/tc-ui-config';
 import { ThemeInitializer } from './theme-initializer';
 import { postManageMultiplesColumns } from './addons/tc-multiples-cols';
 import { render } from 'lit-html';
@@ -194,6 +195,28 @@ describe('ThemeInitializer', () => {
                 slides: mockSlides,
                 baseMarkdownPath: mockTcI18nOptions.baseMarkdownPath,
             });
+        });
+
+        it('registers the C shortcut with reveal once Reveal.initialize() has resolved, never before (#67)', async () => {
+            let resolveInit!: () => void;
+            vi.mocked(Reveal.initialize).mockReturnValueOnce(
+                new Promise((resolve) => {
+                    resolveInit = () => resolve(undefined as never);
+                })
+            );
+
+            const initPromise = ThemeInitializer.init(mockOptions);
+            await vi.waitFor(() =>
+                expect(Reveal.initialize).toHaveBeenCalled()
+            );
+            const uiConfig = vi.mocked(TcUiConfig).mock.instances[0];
+            expect(uiConfig.registerShortcut).not.toHaveBeenCalled();
+
+            resolveInit();
+            await initPromise;
+
+            expect(uiConfig.registerShortcut).toHaveBeenCalledTimes(1);
+            expect(uiConfig.registerShortcut).toHaveBeenCalledWith(Reveal);
         });
 
         it('should call multiple columns', async () => {

@@ -105,7 +105,7 @@ function sanitizeRevealOptions(revealOptions: RevealOptions): RevealOptions {
     }
     if (rest.keyboard === false) {
         console.warn(
-            '[TalkControl] `revealOptions.keyboard` is false: every reveal keyboard shortcut is off, including `C` that opens the configurator.'
+            '[TalkControl] `revealOptions.keyboard` is false: every reveal keyboard shortcut is off, including `C` that opens the configurator. The gear button still opens it.'
         );
     }
     return rest;
