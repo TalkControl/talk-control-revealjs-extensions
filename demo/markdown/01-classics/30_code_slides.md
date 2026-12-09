@@ -1,4 +1,4 @@
-<!-- .slide: class="with-code-dark" -->
+<!-- .slide: id="code-plain" class="with-code-dark" -->
 
 ## Some Code
 
@@ -118,7 +118,7 @@
 
 ##==##
 
-<!-- .slide: class="with-code-dark" -->
+<!-- .slide: id="code-line-numbers" class="with-code-dark" -->
 
 ## Some Code with line numbers
 

@@ -1927,6 +1927,15 @@ transform:translateY(-50%)}
 .reveal code:not(.hljs){
 padding:5px;
 box-shadow:0 0 6px #0000004d}
+.reveal table.hljs-ln{
+margin:0}
+.reveal .hljs-ln td{
+border:0;
+padding:0}
+.reveal .hljs-ln td.hljs-ln-numbers{
+text-align:right}
+.reveal .hljs-ln-numbers .hljs-ln-n{
+padding-right:.75em}
 .with-code-dark pre code.hljs,.with-code-bg-dark pre code.hljs{
 padding:1em;
 display:block;

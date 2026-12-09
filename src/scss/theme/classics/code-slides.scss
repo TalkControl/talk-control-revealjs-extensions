@@ -103,6 +103,30 @@
     box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.3);
 }
 
+// Line numbers (#213). reveal.css styles the highlight plugin's `.hljs-ln`
+// table in `tc.reveal`, but the vendored reveal template's table rules
+// (`.reveal table`, `th`, `td`) are in `tc.theme`, a later layer, so they win
+// whatever the specificity: rules between rows, a centered narrow block,
+// left-aligned numbers. Take those back for this table only.
+.reveal table.hljs-ln {
+    margin: 0;
+}
+
+.reveal .hljs-ln td {
+    border: 0;
+    padding: 0;
+}
+
+.reveal .hljs-ln td.hljs-ln-numbers {
+    text-align: right;
+}
+
+// The plugin injects an unlayered `.hljs-ln td { padding: 0 }` that no layer
+// can beat, so the gap before the code lives on the number itself.
+.reveal .hljs-ln-numbers .hljs-ln-n {
+    padding-right: 0.75em;
+}
+
 /**
 * Deal with dark code
 */
