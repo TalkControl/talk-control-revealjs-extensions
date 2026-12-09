@@ -309,7 +309,9 @@ test.describe('Presentation tab (#67)', () => {
         }) => {
             await seedSession(page);
             await load(page, `&${view}`);
-            await page.keyboard.press('c');
+            // not the C key: reveal removes its keyboard in ?print-pdf, the
+            // gear button is the way in for both views
+            await page.locator('#tc-configurator-trigger').click();
             await expect(page.locator(DIALOG)).toBeVisible();
             await page
                 .locator('tc-configurator-element #presentation-tab')
