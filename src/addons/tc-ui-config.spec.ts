@@ -1,10 +1,10 @@
 /**
  * @vitest-environment jsdom
  */
+import { TcShortcutHost, TcUiConfig } from './tc-ui-config';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { html, render } from 'lit-html';
 import { SlidePath } from '../models';
-import { TcUiConfig } from './tc-ui-config';
 import { _handle_parameter } from '../utils/helper';
 import { getSlidesSelected } from '../utils/storage-service';
 
@@ -34,6 +34,10 @@ const HTML = `
 
 const BASE_URL =
     'http://localhost:3000?data-theme=light&data-type=workshop&data-lang=en';
+
+const fakeReveal = () => ({
+    addKeyBinding: vi.fn<TcShortcutHost['addKeyBinding']>(),
+});
 
 describe('TcUiConfig', () => {
     let tcUiConfig: TcUiConfig;
@@ -107,6 +111,62 @@ describe('TcUiConfig', () => {
                 expect.any(Function)
             );
         });
+
+        it('has no direct keydown listener: the C key goes through reveal (#67)', () => {
+            const addEventListenerSpy = vi.spyOn(
+                document.body,
+                'addEventListener'
+            );
+            const instance = new TcUiConfig(
+                mockSlides,
+                'fr',
+                'dark',
+                'presentation'
+            );
+            vi.spyOn(instance, 'resetOrCreateUI').mockImplementation(() => {});
+
+            expect(addEventListenerSpy).not.toHaveBeenCalledWith(
+                'keydown',
+                expect.anything()
+            );
+            document.body.dispatchEvent(
+                new KeyboardEvent('keydown', { key: 'c', bubbles: true })
+            );
+            expect(instance['state'].show).toBe(false);
+        });
+    });
+
+    describe('registerShortcut (#67)', () => {
+        it('registers C (keyCode 67) with the key label and a description for the help overlay', () => {
+            const reveal = fakeReveal();
+
+            tcUiConfig.registerShortcut(reveal);
+
+            expect(reveal.addKeyBinding).toHaveBeenCalledTimes(1);
+            expect(reveal.addKeyBinding).toHaveBeenCalledWith(
+                {
+                    keyCode: 67,
+                    key: 'C',
+                    description: 'Open the TalkControl configurator',
+                },
+                expect.any(Function)
+            );
+        });
+
+        it('opens the UI from the registered callback', () => {
+            const reveal = fakeReveal();
+            vi.spyOn(tcUiConfig, 'resetOrCreateUI').mockImplementation(
+                () => {}
+            );
+            tcUiConfig.registerShortcut(reveal);
+            const callback = reveal.addKeyBinding.mock.calls[0][1] as (
+                e: KeyboardEvent
+            ) => void;
+
+            callback(new KeyboardEvent('keydown', { key: 'c', keyCode: 67 }));
+
+            expect(tcUiConfig['state'].show).toBe(true);
+        });
     });
 
     describe('slidesToTree', () => {
@@ -148,13 +208,30 @@ describe('TcUiConfig', () => {
     });
 
     describe('Keyboard Event Handling', () => {
+        // What reveal does: one document keydown listener calling the binding.
+        let reveal: ReturnType<typeof fakeReveal>;
+        let onKeyDown: (e: KeyboardEvent) => void;
+
+        beforeEach(() => {
+            reveal = fakeReveal();
+            tcUiConfig.registerShortcut(reveal);
+            onKeyDown = reveal.addKeyBinding.mock.calls[0][1] as (
+                e: KeyboardEvent
+            ) => void;
+            document.addEventListener('keydown', onKeyDown);
+        });
+
+        afterEach(() => {
+            document.removeEventListener('keydown', onKeyDown);
+        });
+
         it('should open UI when "c" key is pressed', () => {
             const keyEvent = new KeyboardEvent('keydown', { key: 'c' });
             const resetOrCreateUISpy = vi
                 .spyOn(tcUiConfig, 'resetOrCreateUI')
                 .mockImplementation(() => {});
 
-            tcUiConfig['_keyDownHandler'](keyEvent);
+            tcUiConfig.openFromShortcut(keyEvent);
 
             expect(tcUiConfig['state'].show).toBe(true);
             expect(resetOrCreateUISpy).toHaveBeenCalled();
@@ -166,7 +243,7 @@ describe('TcUiConfig', () => {
                 .spyOn(tcUiConfig, 'resetOrCreateUI')
                 .mockImplementation(() => {});
 
-            tcUiConfig['_keyDownHandler'](keyEvent);
+            tcUiConfig.openFromShortcut(keyEvent);
 
             expect(tcUiConfig['state'].show).toBe(true);
             expect(resetOrCreateUISpy).toHaveBeenCalled();
@@ -179,7 +256,7 @@ describe('TcUiConfig', () => {
                 'metaKey',
                 'altKey',
             ]) {
-                tcUiConfig['_keyDownHandler'](
+                tcUiConfig.openFromShortcut(
                     new KeyboardEvent('keydown', {
                         key: 'c',
                         [modifier]: true,
@@ -190,8 +267,61 @@ describe('TcUiConfig', () => {
             expect(tcUiConfig['state'].show).toBe(false);
         });
 
+        it('prevents the default of the keydown that opens the UI, so no c is typed into the dialog', () => {
+            vi.spyOn(tcUiConfig, 'resetOrCreateUI').mockImplementation(
+                () => {}
+            );
+            const keyEvent = new KeyboardEvent('keydown', {
+                key: 'c',
+                cancelable: true,
+            });
+
+            tcUiConfig.openFromShortcut(keyEvent);
+
+            expect(tcUiConfig['state'].show).toBe(true);
+            expect(keyEvent.defaultPrevented).toBe(true);
+        });
+
+        it('does not throw when reveal calls the callback with a bare { keyCode } (Reveal.triggerKey)', () => {
+            vi.spyOn(tcUiConfig, 'resetOrCreateUI').mockImplementation(
+                () => {}
+            );
+            const callback = reveal.addKeyBinding.mock.calls[0][1] as (
+                e: unknown
+            ) => void;
+
+            expect(() => callback({ keyCode: 67 })).not.toThrow();
+            expect(tcUiConfig['state'].show).toBe(true);
+        });
+
+        it('opens once, with no second render, when the callback is called while it is open', () => {
+            const render = vi
+                .spyOn(tcUiConfig, 'resetOrCreateUI')
+                .mockImplementation(() => {});
+
+            tcUiConfig.openFromShortcut(new KeyboardEvent('keydown'));
+            tcUiConfig.openFromShortcut(new KeyboardEvent('keydown'));
+
+            expect(render).toHaveBeenCalledTimes(1);
+        });
+
+        it('leaves the key alone (no preventDefault) when the UI is already open', () => {
+            vi.spyOn(tcUiConfig, 'resetOrCreateUI').mockImplementation(
+                () => {}
+            );
+            tcUiConfig.openFromShortcut(new KeyboardEvent('keydown'));
+            const second = new KeyboardEvent('keydown', {
+                key: 'c',
+                cancelable: true,
+            });
+
+            tcUiConfig.openFromShortcut(second);
+
+            expect(second.defaultPrevented).toBe(false);
+        });
+
         it('should not open UI on an auto-repeated "c" keydown', () => {
-            tcUiConfig['_keyDownHandler'](
+            tcUiConfig.openFromShortcut(
                 new KeyboardEvent('keydown', { key: 'c', repeat: true })
             );
 
@@ -213,7 +343,7 @@ describe('TcUiConfig', () => {
 
             // Real-world sequence: modifier down, C down (modifier flag
             // set), modifier released first, then C released (flag unset).
-            // All of it dispatched through the real body listeners.
+            // All of it dispatched through the registered callback.
             for (const modifier of ['ctrlKey', 'metaKey']) {
                 document.body.dispatchEvent(
                     new KeyboardEvent('keydown', {
@@ -407,7 +537,7 @@ describe('TcUiConfig', () => {
     describe('Integration Tests', () => {
         it('should handle complete workflow: open UI with keyboard, then close with escape', () => {
             const openKeyEvent = new KeyboardEvent('keydown', { key: 'c' });
-            tcUiConfig['_keyDownHandler'](openKeyEvent);
+            tcUiConfig.openFromShortcut(openKeyEvent);
 
             expect(tcUiConfig['state'].show).toBe(true);
             expect(document.querySelector('#ui-slide-selector')).toBeTruthy();

@@ -175,6 +175,9 @@ export const ThemeInitializer = {
             ...merged,
             plugins: pluginsToApply,
         }).then(() => {
+            // `Reveal.addKeyBinding` does not exist before `initialize()`
+            // (the singleton is a shell until then): measured, it throws.
+            uiConfig.registerShortcut(Reveal);
             postManageMultiplesColumns();
             return;
         });

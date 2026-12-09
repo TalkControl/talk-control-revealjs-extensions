@@ -18,6 +18,14 @@ export async function waitForDeckReady(page: Page): Promise<void> {
     await page.waitForFunction(
         () => typeof window.Reveal !== 'undefined' && window.Reveal.isReady()
     );
+    // `isReady()` is true from the start of reveal's set-up, before its
+    // `ready` event. The `C` binding of the configurator is registered once
+    // `Reveal.initialize()` has resolved, right after that event (#67): wait
+    // for it, then one task, so a key pressed next is not lost.
+    await page.waitForFunction(() =>
+        document.querySelector('.reveal')?.classList.contains('ready')
+    );
+    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
 }
 
 /**
