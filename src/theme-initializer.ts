@@ -2,6 +2,7 @@ import { DEFAULT_LANGUAGE, DEFAULT_THEME, DEFAULT_TYPE } from './utils/const';
 import {
     RevealOptions,
     resolveRevealOptions,
+    revealUrlKeys,
 } from './addons/tc-reveal-options';
 import {
     RevealTalkControlMarkdownPlugin,
@@ -155,7 +156,7 @@ export const ThemeInitializer = {
 
         // The URL (last layer) is applied by Reveal.initialize() itself:
         // never apply the session layer with Reveal.configure() afterwards.
-        const urlKeys = [...new URLSearchParams(window.location.search).keys()];
+        const urlKeys = revealUrlKeys(window.location.search);
         const { merged, base } = resolveRevealOptions({
             revealOptions,
             dataLayer,

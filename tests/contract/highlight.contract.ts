@@ -147,10 +147,12 @@ describe('dist/highlight contract', () => {
         // Refreshed for #162: the ten shared palette colors (30 `--tc-*` tokens).
         // Refreshed for #213: the `.hljs-ln` (line numbers) table takes back its
         // borders, margin, alignment and gap from the vendored table rules.
+        // Refreshed for #67: the configurator dialog takes the whole viewport
+        // on a narrow or short screen (zoom 200%, phone).
         const css = fs.readFileSync(MAIN_CSS);
         const hash = createHash('sha256').update(css).digest('hex');
         expect(hash).toBe(
-            'a23fee4083a8803e8bd8aa22c275271ad5df34f3da879e83b084252e489ce482'
+            '88f49ac8d98061a55e31098d43f964cc714312ce7e49c230546b56ce1df86278'
         );
     });
 });

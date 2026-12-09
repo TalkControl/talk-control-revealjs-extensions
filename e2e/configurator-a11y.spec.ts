@@ -326,4 +326,85 @@ test.describe('Configurator dialog accessibility (issue #106)', () => {
             }))
         ).toEqual([]);
     });
+
+    for (const direction of ['forward', 'backward'] as const) {
+        test(`Tab walks the whole Presentation panel (${direction}): every group, field, Reset, Apply and close`, async ({
+            page,
+            browserName,
+        }) => {
+            const key = tabKeys(browserName)[direction];
+            await page.keyboard.press('c');
+            await expect(page.locator(DIALOG_SELECTOR)).toBeVisible();
+            await page
+                .locator('tc-configurator-element #presentation-tab')
+                .click();
+            await page
+                .locator('tc-presentation-element details:not([open]) summary')
+                .evaluateAll((summaries) =>
+                    summaries.forEach((s) => (s as HTMLElement).click())
+                );
+            await expect(
+                page.locator('tc-presentation-element #opt-previewLinks')
+            ).toBeVisible();
+
+            // What a keyboard user must be able to reach.
+            const expected = await page.evaluate(() => {
+                const dialog = document.querySelector(
+                    'tc-configurator-element'
+                )!;
+                const panel = dialog.shadowRoot!.querySelector(
+                    'tc-presentation-element'
+                )!.shadowRoot!;
+                return [
+                    'ui-slide-selector-close',
+                    'presentation-tab',
+                    'presentation-panel',
+                    'resetSession',
+                    'applyChange',
+                    ...Array.from(panel.querySelectorAll('summary')).map(
+                        (s) => `summary:${s.textContent!.trim()}`
+                    ),
+                    ...Array.from(
+                        panel.querySelectorAll('input:not([disabled]), select')
+                    ).map((e) => e.id),
+                ];
+            });
+            expect(expected.length).toBeGreaterThan(40);
+
+            // Start at an end of the dialog with an explicit focus(): after a
+            // mouse click WebKit keeps the click as the starting point of
+            // Shift+Tab and does not move.
+            const start =
+                direction === 'forward'
+                    ? 'ui-slide-selector-close'
+                    : 'applyChange';
+            await page.locator(`tc-configurator-element #${start}`).focus();
+            const visited: string[] = [start];
+            const limit = expected.length * 2;
+            for (let i = 0; i < limit; i++) {
+                await page.keyboard.press(key);
+                const here = await page.evaluate(() => {
+                    let a: Element | null = document.activeElement;
+                    while (a?.shadowRoot?.activeElement) {
+                        a = a.shadowRoot.activeElement;
+                    }
+                    if (!a) return 'null';
+                    return a.tagName === 'SUMMARY'
+                        ? `summary:${a.textContent!.trim()}`
+                        : a.id || a.tagName;
+                });
+                expect(
+                    await isFocusInsideDialog(page),
+                    `focus left the dialog on ${here}`
+                ).toBe(true);
+                visited.push(here);
+                if (expected.every((id) => visited.includes(id))) break;
+            }
+
+            expect(
+                expected.filter((id) => !visited.includes(id)),
+                `not reached by ${key}, visited: ${visited.join(' > ')}`
+            ).toEqual([]);
+        });
+    }
 });

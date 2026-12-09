@@ -1,7 +1,7 @@
-import './tc-presentation-element.js';
 import { LitElement, TemplateResult, css, html } from 'lit';
 import {
     REVEAL_OPTIONS_META,
+    RevealOptionGroup,
     RevealOptions,
     isValidRevealOptionValue,
 } from '../addons/tc-reveal-options-meta.js';
@@ -16,6 +16,7 @@ import {
     planRevealApply,
 } from '../addons/tc-reveal-options-apply.js';
 import { getFocusableElements, trapTabKey } from '../utils/focus-trap.js';
+import { OPEN_GROUPS } from './tc-presentation-element.js';
 import { SlideTreeEntry } from '../models.js';
 
 type RevealValues = Record<string, unknown>;
@@ -96,6 +97,8 @@ export class TcConfiguratorElement extends LitElement {
     private savedSession: RevealOptions = {};
     /** One value per editable reveal option, as shown in the form. */
     @state() private revealValues: RevealValues = {};
+    /** Groups of the Presentation tab shown open, kept when the tab is left. */
+    @state() private openGroups: RevealOptionGroup[] = [...OPEN_GROUPS];
     /** Talk Control tab edited: theme, language, type or slides need a reload. */
     private talkControlTouched = false;
 
@@ -219,6 +222,8 @@ export class TcConfiguratorElement extends LitElement {
                 locked.map((key) => [key, config[key]])
             )}"
             .lang="${this.i18n || this.defaultI18n}"
+            .openGroups="${this.openGroups}"
+            @group-toggled="${this.onGroupToggled}"
             @option-changed="${this.onOptionChanged}"
             @reset-session="${this.resetSession}">
         </tc-presentation-element>`;
@@ -309,6 +314,29 @@ export class TcConfiguratorElement extends LitElement {
         this.type = type;
     };
 
+    private onGroupToggled = (
+        e: CustomEvent<{ group: RevealOptionGroup; open: boolean }>
+    ) => {
+        const { group, open } = e.detail;
+        const others = this.openGroups.filter((g) => g !== group);
+        this.openGroups = open ? [...others, group] : others;
+    };
+
+    /** Brings the first invalid field of the Presentation tab into view and focuses it. */
+    private async focusFirstInvalid(key: string) {
+        const group = REVEAL_OPTIONS_META.find((m) => m.key === key)!.group;
+        if (!this.openGroups.includes(group)) {
+            this.openGroups = [...this.openGroups, group];
+        }
+        this.selectedTab = 'presentation';
+        await this.updateComplete;
+        const view = this.shadowRoot?.querySelector('tc-presentation-element');
+        await (view as { updateComplete?: Promise<unknown> })?.updateComplete;
+        (
+            view?.shadowRoot?.getElementById(`opt-${key}`) as HTMLElement
+        )?.focus();
+    }
+
     private markTalkControlTouched = () => {
         this.talkControlTouched = true;
     };
@@ -342,20 +370,25 @@ export class TcConfiguratorElement extends LitElement {
         try {
             this.isApplying = true;
 
-            // An invalid value (eg. out of its bounds) is left as it was.
-            const next: RevealValues = {};
-            for (const { key } of REVEAL_OPTIONS_META) {
-                const value = this.revealValues[key];
-                next[key] = isValidRevealOptionValue(key, value)
-                    ? value
-                    : effectiveValue(this.revealBase, this.savedSession, key);
+            // A value the form cannot accept blocks Apply: the errors are
+            // already shown next to the fields, take the user to the first.
+            const locked = new Set(this.lockedKeys);
+            const invalid = REVEAL_OPTIONS_META.find(
+                ({ key }) =>
+                    !locked.has(key) &&
+                    !isValidRevealOptionValue(key, this.revealValues[key])
+            );
+            if (invalid) {
+                void this.focusFirstInvalid(invalid.key as string);
+                return;
             }
+            const next: RevealValues = { ...this.revealValues };
 
             const plan = planRevealApply({
                 base: this.revealBase,
                 saved: this.savedSession,
                 next,
-                lockedKeys: new Set(this.lockedKeys),
+                lockedKeys: locked,
             });
 
             if (Object.keys(plan.session).length > 0) {
@@ -371,7 +404,8 @@ export class TcConfiguratorElement extends LitElement {
 
             if (plan.reload || this.talkControlTouched) {
                 const newUrl = this.buildConfigurationUrl();
-                history.pushState(
+                // replaceState: an Apply is not a page to come back to.
+                history.replaceState(
                     {
                         theme: this.theme,
                         language: this.i18n,
@@ -407,8 +441,12 @@ export class TcConfiguratorElement extends LitElement {
             else params.delete(key);
         }
 
+        // Keep the hash: the reload must stay on the same slide.
         const queryString = params.toString();
-        return queryString ? `?${queryString}` : '';
+        const hash = window.location.hash;
+        return queryString
+            ? `?${queryString}${hash}`
+            : `${window.location.pathname}${hash}`;
     }
 
     closeUI() {
@@ -443,7 +481,11 @@ export class TcConfiguratorElement extends LitElement {
 
             font-family: var(--tc-ui-font-primary);
             display: grid;
-            grid-template-rows: auto auto auto 1fr auto auto;
+            /* title, tabs, panels (the flexible row), Apply, instructions */
+            grid-template-rows: auto auto minmax(8rem, 1fr) auto auto;
+            /* zoom 200% or a phone: the dialog scrolls instead of squeezing the tab */
+            overflow-y: auto;
+            min-width: 0;
             padding: var(--tc-ui-spacing-lg);
             box-sizing: border-box;
             background: white;
@@ -575,6 +617,7 @@ export class TcConfiguratorElement extends LitElement {
             }
 
             .tab-content {
+                min-height: 8rem;
                 overflow: auto;
                 border: 1px solid #ddd;
                 border-top: none;
@@ -666,6 +709,31 @@ export class TcConfiguratorElement extends LitElement {
             *:focus-visible {
                 outline: 2px solid var(--tc-ui-focus-color);
                 outline-offset: 2px;
+            }
+
+            @media (max-height: 520px), (max-width: 480px) {
+                padding: var(--tc-ui-spacing-sm);
+
+                h1 {
+                    margin: var(--tc-ui-spacing-sm);
+                    font-size: 1.1rem;
+                }
+
+                .tab-content > div[role='tabpanel'] {
+                    padding: var(--tc-ui-spacing-sm);
+                }
+
+                .tab-button {
+                    padding: var(--tc-ui-spacing-sm) var(--tc-ui-spacing-md);
+                }
+
+                #applyChange {
+                    margin: var(--tc-ui-spacing-sm) auto;
+                }
+
+                .instructions {
+                    display: none;
+                }
             }
         }
     `;

@@ -4,6 +4,7 @@
 import './tc-presentation-element';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { REVEAL_OPTIONS_META } from '../addons/tc-reveal-options-meta';
+import { REVEAL_OPTION_TEXTS } from '../addons/tc-reveal-options-texts';
 import { TcPresentationElement } from './tc-presentation-element';
 
 describe('tc-presentation-element (#67)', () => {
@@ -109,7 +110,12 @@ describe('tc-presentation-element (#67)', () => {
         it('labels every control with a <label for>', () => {
             for (const { key } of REVEAL_OPTIONS_META) {
                 const label = root().querySelector(`label[for="opt-${key}"]`);
-                expect(label?.textContent?.trim(), key).toBeTruthy();
+                expect(
+                    label?.textContent
+                        ?.trim()
+                        .startsWith(REVEAL_OPTION_TEXTS.en[key].label),
+                    key
+                ).toBe(true);
             }
         });
 
@@ -214,7 +220,7 @@ describe('tc-presentation-element (#67)', () => {
                 },
             });
 
-            expect(counter().textContent).toMatch(/2/);
+            expect(counter().textContent).toMatch(/^\s*2 /);
             expect(counter().textContent).toMatch(/changed for this session/);
             expect(counter().getAttribute('role')).toBe('status');
         });
@@ -275,5 +281,154 @@ describe('tc-presentation-element (#67)', () => {
         (root().querySelector('#resetSession') as HTMLButtonElement).click();
 
         expect(handler).toHaveBeenCalledTimes(1);
+    });
+
+    describe('numbers: validation, locking, emptiness (#67 review)', () => {
+        const input = (key: string) => control(key) as HTMLInputElement;
+        const errorOf = (key: string) =>
+            root().querySelector(`#err-${key}`) as HTMLElement | null;
+        const type = (key: string, value: string, badInput = false) => {
+            const el = input(key);
+            el.value = value;
+            if (badInput) {
+                Object.defineProperty(el, 'validity', {
+                    value: { badInput: true },
+                    configurable: true,
+                });
+            }
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+        };
+
+        it('shows no aria-invalid on a valid number, and an empty autoSlide (false) as empty', async () => {
+            await mount({ values: { margin: 0.5, autoSlide: false } });
+
+            expect(input('margin').hasAttribute('aria-invalid')).toBe(false);
+            expect(input('autoSlide').value).toBe('');
+            expect(input('autoSlide').hasAttribute('aria-invalid')).toBe(false);
+        });
+
+        it('shows a visible error text, tied by aria-describedby, for a value out of bounds', async () => {
+            await mount({ values: { margin: 5 } });
+
+            const error = errorOf('margin')!;
+            expect(input('margin').getAttribute('aria-invalid')).toBe('true');
+            expect(error.textContent).toMatch(/Between 0 and 1/);
+            expect(input('margin').getAttribute('aria-describedby')).toContain(
+                'err-margin'
+            );
+        });
+
+        it('rejects a non-integer for an integer option, with a text', async () => {
+            await mount({ values: { viewDistance: 2.5 } });
+
+            expect(errorOf('viewDistance')!.textContent).toMatch(
+                /whole number/i
+            );
+        });
+
+        it('does not count an invalid value as changed', async () => {
+            await mount({ values: { margin: 5, loop: true } });
+
+            expect(root().querySelector('.changed-count')!.textContent).toMatch(
+                /^\s*1 /
+            );
+        });
+
+        it('a locked number is disabled, shows the URL value, and is never invalid', async () => {
+            await mount({
+                lockedKeys: ['margin'],
+                lockedValues: { margin: 9 },
+            });
+
+            expect(input('margin').disabled).toBe(true);
+            expect(input('margin').hasAttribute('aria-invalid')).toBe(false);
+            expect(errorOf('margin')).toBeNull();
+            expect(input('margin').value).toBe('9');
+        });
+
+        it('a locked option whose live value is null keeps null (not the code value)', async () => {
+            await mount({
+                lockedKeys: ['autoPlayMedia'],
+                lockedValues: { autoPlayMedia: null },
+                base: { autoPlayMedia: true },
+            });
+
+            expect((control('autoPlayMedia') as HTMLSelectElement).value).toBe(
+                'null'
+            );
+        });
+
+        it('emptying an option that cannot be empty emits an invalid value, not nothing', () => {
+            const handler = vi.fn();
+            element.addEventListener('option-changed', handler);
+
+            type('margin', '');
+
+            expect(handler).toHaveBeenCalledTimes(1);
+            expect(Number.isNaN(handler.mock.calls[0][0].detail.value)).toBe(
+                true
+            );
+        });
+
+        it('a transient input (validity.badInput, value empty) never means "disabled"', () => {
+            const handler = vi.fn();
+            element.addEventListener('option-changed', handler);
+
+            type('autoSlide', '', true);
+
+            expect(Number.isNaN(handler.mock.calls[0][0].detail.value)).toBe(
+                true
+            );
+        });
+
+        it('emptying autoSlide on purpose means disabled (false)', () => {
+            const handler = vi.fn();
+            element.addEventListener('option-changed', handler);
+
+            type('autoSlide', '');
+
+            expect(handler.mock.calls[0][0].detail.value).toBe(false);
+        });
+
+        it('explains in the description that an empty autoSlide is off', () => {
+            expect(
+                root().getElementById('desc-autoSlide')!.textContent
+            ).toMatch(/empty/i);
+        });
+    });
+
+    describe('open groups', () => {
+        it('opens the groups it is given instead of the defaults', async () => {
+            await mount({ openGroups: ['media'] });
+
+            const open = Array.from(root().querySelectorAll('details'))
+                .filter((d) => d.open)
+                .map((d) => d.getAttribute('data-group'));
+            expect(open).toEqual(['media']);
+        });
+
+        it('reports a group that is opened or closed', async () => {
+            const handler = vi.fn();
+            element.addEventListener('group-toggled', handler);
+            const details = root().querySelector(
+                'details[data-group="display"]'
+            ) as HTMLDetailsElement;
+
+            details.open = true;
+            details.dispatchEvent(new Event('toggle'));
+
+            expect(handler.mock.calls[0][0].detail).toEqual({
+                group: 'display',
+                open: true,
+            });
+        });
+    });
+
+    it('treats a language written fr_FR as French', async () => {
+        await mount({ lang: 'fr_FR' });
+
+        expect(
+            root().querySelector('label[for="opt-loop"]')!.textContent
+        ).toMatch(/Reboucler/);
     });
 });

@@ -33,6 +33,8 @@ export interface RevealOptionMeta {
     min?: number;
     max?: number;
     step?: number;
+    /** Whole numbers only. */
+    integer?: boolean;
     /** For `number | false` options (eg. autoSlide): `false` is also valid. */
     allowFalse?: boolean;
     /** For `number | null` options (eg. defaultTiming): `null` is also valid. */
@@ -71,7 +73,7 @@ const num = (
     key: keyof RevealOptions,
     group: RevealOptionGroup,
     defaultValue: number | null,
-    bounds: Pick<RevealOptionMeta, 'min' | 'max' | 'step'>,
+    bounds: Pick<RevealOptionMeta, 'min' | 'max' | 'step' | 'integer'>,
     extra: Pick<RevealOptionMeta, 'allowFalse' | 'allowNull'> = {},
     apply: 'live' | 'reload' = 'live'
 ): RevealOptionMeta => ({
@@ -121,7 +123,7 @@ export const REVEAL_OPTIONS_META: readonly RevealOptionMeta[] = [
         'autoSlide',
         'navigation',
         0,
-        { min: 0, step: 100 },
+        { min: 0, step: 100, integer: true },
         { allowFalse: true }
     ),
     bool('autoSlideStoppable', 'navigation', true),
@@ -129,7 +131,7 @@ export const REVEAL_OPTIONS_META: readonly RevealOptionMeta[] = [
         'defaultTiming',
         'navigation',
         null,
-        { min: 0, step: 1 },
+        { min: 0, step: 1, integer: true },
         { allowNull: true }
     ),
 
@@ -174,12 +176,26 @@ export const REVEAL_OPTIONS_META: readonly RevealOptionMeta[] = [
     ),
     select('showSlideNumber', 'display', ['all', 'print', 'speaker'], 'all'),
     bool('hideInactiveCursor', 'display', true),
-    num('hideCursorTime', 'display', 5000, { min: 0, step: 100 }),
+    num('hideCursorTime', 'display', 5000, {
+        min: 0,
+        step: 100,
+        integer: true,
+    }),
     bool('showHiddenSlides', 'display', false, 'reload'),
 
     // Advanced (2)
-    num('viewDistance', 'advanced', 3, { min: 0, max: 20, step: 1 }),
-    num('mobileViewDistance', 'advanced', 2, { min: 0, max: 20, step: 1 }),
+    num('viewDistance', 'advanced', 3, {
+        min: 0,
+        max: 20,
+        step: 1,
+        integer: true,
+    }),
+    num('mobileViewDistance', 'advanced', 2, {
+        min: 0,
+        max: 20,
+        step: 1,
+        integer: true,
+    }),
 
     // Controls (4)
     select('controls', 'controls', [true, false, 'speaker'], true, 'string'),
@@ -230,6 +246,7 @@ export function isValidRevealOptionValue(key: string, value: unknown): boolean {
     if (value === false) return meta.allowFalse === true;
     if (value === null) return meta.allowNull === true;
     if (typeof value !== 'number' || !Number.isFinite(value)) return false;
+    if (meta.integer && !Number.isInteger(value)) return false;
     if (meta.min !== undefined && value < meta.min) return false;
     if (meta.max !== undefined && value > meta.max) return false;
     return true;

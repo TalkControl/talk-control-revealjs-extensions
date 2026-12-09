@@ -14,6 +14,7 @@ import {
 } from '../addons/tc-reveal-options-meta';
 import { customElement, property } from 'lit/decorators.js';
 import { codeValue } from '../addons/tc-reveal-options-apply';
+import { live } from 'lit/directives/live.js';
 
 const GROUP_ORDER: RevealOptionGroup[] = [
     'navigation',
@@ -25,7 +26,7 @@ const GROUP_ORDER: RevealOptionGroup[] = [
     'advanced',
 ];
 /** Groups open on the first visit: the ones people come for. */
-const OPEN_GROUPS: RevealOptionGroup[] = ['navigation', 'transitions'];
+export const OPEN_GROUPS: RevealOptionGroup[] = ['navigation', 'transitions'];
 
 type Values = Record<string, unknown>;
 
@@ -54,25 +55,44 @@ export class TcPresentationElement extends LitElement {
     @property({ type: String })
     lang = '';
 
+    /** Groups shown open; the defaults when `null`. Kept by the owner across tab changes. */
+    @property({ attribute: false })
+    openGroups: readonly RevealOptionGroup[] | null = null;
+
     private get texts() {
         return UI_TEXTS[resolveUiLang(this.lang)];
     }
 
     private currentValue(meta: RevealOptionMeta): unknown {
         if (this.lockedKeys.includes(meta.key)) {
-            return (
-                this.lockedValues[meta.key] ?? codeValue(this.base, meta.key)
-            );
+            return meta.key in this.lockedValues
+                ? this.lockedValues[meta.key]
+                : codeValue(this.base, meta.key);
         }
         return meta.key in this.values
             ? this.values[meta.key]
             : codeValue(this.base, meta.key);
     }
 
+    private errorText(meta: RevealOptionMeta, value: unknown): string {
+        const t = this.texts;
+        if (typeof value !== 'number' || !Number.isFinite(value)) {
+            return t.errorNumber;
+        }
+        if (meta.integer && !Number.isInteger(value)) return t.errorInteger;
+        const { min, max } = meta;
+        const fill = (text: string) =>
+            text.replace('{min}', String(min)).replace('{max}', String(max));
+        if (min !== undefined && max !== undefined) return fill(t.errorRange);
+        if (min !== undefined) return fill(t.errorMin);
+        return max !== undefined ? fill(t.errorMax) : t.errorNumber;
+    }
+
     private changedCount(): number {
         return REVEAL_OPTIONS_META.filter(
             (meta) =>
                 !this.lockedKeys.includes(meta.key) &&
+                isValidRevealOptionValue(meta.key, this.currentValue(meta)) &&
                 this.currentValue(meta) !== codeValue(this.base, meta.key)
         ).length;
     }
@@ -110,7 +130,17 @@ export class TcPresentationElement extends LitElement {
                 return html`
                     <details
                         data-group="${group}"
-                        ?open="${OPEN_GROUPS.includes(group)}">
+                        ?open="${(this.openGroups ?? OPEN_GROUPS).includes(group)}"
+                        @toggle="${(e: Event) =>
+                            this.dispatchEvent(
+                                new CustomEvent('group-toggled', {
+                                    detail: {
+                                        group,
+                                        open: (e.target as HTMLDetailsElement)
+                                            .open,
+                                    },
+                                })
+                            )}">
                         <summary>
                             ${GROUP_LABELS[lang][group]} (${metas.length})
                         </summary>
@@ -132,7 +162,12 @@ export class TcPresentationElement extends LitElement {
         const locked = this.lockedKeys.includes(key);
         const value = this.currentValue(meta);
         const invalid = !locked && !isValidRevealOptionValue(key, value);
-        const describedBy = [`desc-${key}`, locked ? `locked-${key}` : '']
+        const error = invalid ? this.errorText(meta, value) : '';
+        const describedBy = [
+            `desc-${key}`,
+            locked ? `locked-${key}` : '',
+            error ? `err-${key}` : '',
+        ]
             .filter(Boolean)
             .join(' ');
         const codeLabel = String(codeValue(this.base, key));
@@ -160,6 +195,11 @@ export class TcPresentationElement extends LitElement {
                         >${t.defaultValue}: ${codeLabel}</span
                     >
                 </p>
+                ${
+                    error
+                        ? html`<p id="err-${key}" class="error">${error}</p>`
+                        : nothing
+                }
                 ${
                     locked
                         ? html`<p id="locked-${key}" class="locked-note">
@@ -220,25 +260,31 @@ export class TcPresentationElement extends LitElement {
 
         // number: an emptied field means `false` (autoSlide) or `null`
         // (defaultTiming), the "off" of the options that allow it.
-        const shown = typeof value === 'number' ? String(value) : '';
+        const shown =
+            typeof value === 'number' && Number.isFinite(value)
+                ? String(value)
+                : '';
         return html`<input
             id="opt-${key}"
             type="number"
             min="${meta.min ?? nothing}"
             max="${meta.max ?? nothing}"
             step="${meta.step ?? nothing}"
-            .value="${shown}"
+            .value="${live(shown)}"
             ?disabled="${locked}"
             aria-invalid="${invalid ? 'true' : nothing}"
             aria-describedby="${describedBy}"
             @input="${(e: Event) => {
-                const raw = (e.target as HTMLInputElement).value;
-                if (raw === '') {
+                const field = e.target as HTMLInputElement;
+                // Half-typed text ("-", "e", letters) reads as '' with
+                // badInput: invalid, never "turned off".
+                if (field.validity?.badInput) return emit(Number.NaN);
+                if (field.value === '') {
                     if (meta.allowFalse) return emit(false);
                     if (meta.allowNull) return emit(null);
-                    return;
+                    return emit(Number.NaN);
                 }
-                emit(Number(raw));
+                emit(Number(field.value));
             }}" />`;
     }
 
@@ -325,6 +371,13 @@ export class TcPresentationElement extends LitElement {
         }
         .legend .badge-reload {
             margin: 0 4px 0 0;
+        }
+        .error {
+            grid-column: 1 / -1;
+            margin: 4px 0 0;
+            color: #b00020;
+            font-size: 0.875rem;
+            font-weight: 600;
         }
         input[aria-invalid='true'] {
             outline: 2px solid #b00020;

@@ -8,6 +8,7 @@ const FOCUSABLE_SELECTOR = [
     'input',
     'select',
     'textarea',
+    'summary',
     'audio[controls]',
     'video[controls]',
     '[contenteditable="true"]',
@@ -37,6 +38,16 @@ function isVisible(element: HTMLElement): boolean {
 
     while (node) {
         if (node.hidden) return false;
+
+        // The content of a closed <details> is not rendered (only its summary).
+        const parent = node.parentElement;
+        if (
+            parent instanceof HTMLDetailsElement &&
+            !parent.open &&
+            node.tagName !== 'SUMMARY'
+        ) {
+            return false;
+        }
 
         const style = getComputedStyle(node);
         if (style.display === 'none' || style.visibility === 'hidden') {

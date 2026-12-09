@@ -371,6 +371,39 @@ describe('TcUiConfig', () => {
         });
     });
 
+    describe('reveal binding (#67)', () => {
+        it('gives the configurator the code values, the URL keys and the reveal callbacks', () => {
+            const base = { transition: 'none' } as never;
+            const getConfig = vi.fn(() => ({}));
+            const configure = vi.fn();
+            tcUiConfig.setRevealBinding({
+                base,
+                urlKeys: ['loop'],
+                getConfig,
+                configure,
+            });
+            vi.mocked(html).mockClear();
+
+            tcUiConfig.initUI(document.createElement('div'));
+
+            const values = vi.mocked(html).mock.calls[0].slice(1);
+            expect(values).toContain(base);
+            expect(values).toContainEqual(['loop']);
+            expect(values).toContain(getConfig);
+            expect(values).toContain(configure);
+        });
+
+        it('falls back on empty values until the binding is set', () => {
+            vi.mocked(html).mockClear();
+
+            tcUiConfig.initUI(document.createElement('div'));
+
+            const values = vi.mocked(html).mock.calls[0].slice(1);
+            expect(values).toContainEqual({});
+            expect(values).toContainEqual([]);
+        });
+    });
+
     describe('Integration Tests', () => {
         it('should handle complete workflow: open UI with keyboard, then close with escape', () => {
             const openKeyEvent = new KeyboardEvent('keydown', { key: 'c' });

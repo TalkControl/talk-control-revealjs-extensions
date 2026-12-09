@@ -276,6 +276,8 @@ export declare class TcConfiguratorElement extends LitElement {
     private savedSession;
     /** One value per editable reveal option, as shown in the form. */
     private revealValues;
+    /** Groups of the Presentation tab shown open, kept when the tab is left. */
+    private openGroups;
     /** Talk Control tab edited: theme, language, type or slides need a reload. */
     private talkControlTouched;
     protected willUpdate(changed: Map<PropertyKey, unknown>): void;
@@ -300,6 +302,9 @@ export declare class TcConfiguratorElement extends LitElement {
      */
     private focusFirstElement;
     private onConfigChanged;
+    private onGroupToggled;
+    /** Brings the first invalid field of the Presentation tab into view and focuses it. */
+    private focusFirstInvalid;
     private markTalkControlTouched;
     private onOptionChanged;
     /**

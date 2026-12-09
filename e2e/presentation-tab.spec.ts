@@ -201,6 +201,167 @@ test.describe('Presentation tab (#67)', () => {
         ).toBeEnabled();
     });
 
+    test('opens with "0 changed" and exposes native switches', async ({
+        page,
+    }) => {
+        await load(page);
+        await openPresentation(page);
+
+        await expect(
+            page.locator('tc-presentation-element .changed-count')
+        ).toContainText('0 changed for this session');
+        await expect(
+            page.locator('tc-presentation-element #opt-loop')
+        ).toHaveAttribute('role', 'switch');
+    });
+
+    test('an invalid number blocks Apply, with a visible error and the focus on the field', async ({
+        page,
+    }) => {
+        await load(page);
+        await openPresentation(page);
+        await page
+            .locator(
+                'tc-presentation-element details[data-group="display"] summary'
+            )
+            .click();
+        await page.locator('tc-presentation-element #opt-margin').fill('5');
+
+        await expect(
+            page.locator('tc-presentation-element #err-margin')
+        ).toContainText('Between 0 and 1');
+        await page.locator('tc-configurator-element #applyChange').click();
+
+        await expect(page.locator(DIALOG)).toBeVisible();
+        await expect(
+            page.locator('tc-presentation-element #opt-margin')
+        ).toBeFocused();
+        expect(await stored(page)).toBeNull();
+    });
+
+    test('the Reset and Apply of a reload keep the slide (hash) and add no history entry', async ({
+        page,
+    }) => {
+        await load(page);
+        await page.evaluate(() => (window as any).Reveal.slide(3));
+        await expect
+            .poll(() => page.evaluate(() => location.hash))
+            .toContain('/3');
+        const entries = await page.evaluate(() => history.length);
+
+        await openPresentation(page);
+        await page
+            .locator(
+                'tc-presentation-element details[data-group="display"] summary'
+            )
+            .click();
+        await page
+            .locator('tc-presentation-element #opt-showHiddenSlides')
+            .check();
+        await Promise.all([
+            page.waitForEvent('load'),
+            page.locator('tc-configurator-element #applyChange').click(),
+        ]);
+        await waitForDeckReady(page);
+        expect(
+            await page.evaluate(() => (window as any).Reveal.getIndices().h)
+        ).toBe(3);
+        expect(await page.evaluate(() => history.length)).toBe(entries);
+
+        await openPresentation(page);
+        await Promise.all([
+            page.waitForEvent('load'),
+            page.locator('tc-presentation-element #resetSession').click(),
+        ]);
+        await waitForDeckReady(page);
+        expect(
+            await page.evaluate(() => (window as any).Reveal.getIndices().h)
+        ).toBe(3);
+    });
+
+    test('Apply with the Talk Control tab edited keeps the slide too', async ({
+        page,
+    }) => {
+        await load(page);
+        await page.evaluate(() => (window as any).Reveal.slide(3));
+        await expect
+            .poll(() => page.evaluate(() => location.hash))
+            .toContain('/3');
+
+        await page.keyboard.press('c');
+        await expect(page.locator(DIALOG)).toBeVisible();
+        await page.locator('tc-talk-control-element #mode-theme').fill('dark');
+        await Promise.all([
+            page.waitForEvent('load'),
+            page.locator('tc-configurator-element #applyChange').click(),
+        ]);
+        await waitForDeckReady(page);
+
+        expect(
+            await page.evaluate(() => (window as any).Reveal.getIndices().h)
+        ).toBe(3);
+        expect(page.url()).toContain('data-theme=dark');
+    });
+
+    for (const view of ['print-pdf', 'receiver']) {
+        test(`?${view}: Reset does not erase the session of the presenter`, async ({
+            page,
+        }) => {
+            await seedSession(page);
+            await load(page, `&${view}`);
+            await page.keyboard.press('c');
+            await expect(page.locator(DIALOG)).toBeVisible();
+            await page
+                .locator('tc-configurator-element #presentation-tab')
+                .click();
+            await Promise.all([
+                page.waitForEvent('load'),
+                page.locator('tc-presentation-element #resetSession').click(),
+            ]);
+            await waitForDeckReady(page);
+
+            expect(await stored(page)).toEqual({
+                v: 1,
+                values: { mouseWheel: true },
+            });
+        });
+    }
+
+    for (const size of [
+        { width: 640, height: 400 },
+        { width: 375, height: 667 },
+    ]) {
+        test(`stays usable at ${size.width}x${size.height} (zoom 200%, phone)`, async ({
+            page,
+        }) => {
+            await load(page);
+            // resized once loaded: reveal itself throws on Firefox when the
+            // deck starts in a 375 px wide window, which is not about this tab
+            await page.setViewportSize(size);
+            await openPresentation(page);
+
+            const field = page.locator('tc-presentation-element #opt-loop');
+            const apply = page.locator('tc-configurator-element #applyChange');
+            // intro, legend and toolbar come first: the panel scrolls to the field
+            await field.scrollIntoViewIfNeeded();
+            await expect(field).toBeInViewport();
+            await expect(apply).toBeInViewport();
+            const panel = await page
+                .locator('tc-configurator-element .tab-content')
+                .boundingBox();
+            expect(panel!.height).toBeGreaterThan(100);
+            const dialog = await page.locator(DIALOG).boundingBox();
+            expect(dialog!.width).toBeGreaterThan(size.width * 0.8);
+            // the last group is reachable by scrolling the panel
+            const advanced = page.locator(
+                'tc-presentation-element details[data-group="advanced"] summary'
+            );
+            await advanced.scrollIntoViewIfNeeded();
+            await expect(advanced).toBeInViewport();
+            await expect(apply).toBeInViewport();
+        });
+    }
+
     test('the normal view reads the session layer', async ({ page }) => {
         await seedSession(page);
         await load(page);

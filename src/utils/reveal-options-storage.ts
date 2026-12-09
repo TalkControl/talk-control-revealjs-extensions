@@ -77,6 +77,7 @@ export function saveRevealOptions(
 }
 
 export function clearRevealOptions(): void {
+    if (isSessionLayerDisabled()) return;
     try {
         sessionStorage.removeItem(revealOptionsStorageKey());
     } catch {
