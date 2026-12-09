@@ -145,10 +145,12 @@ describe('dist/highlight contract', () => {
         // Refreshed for #35: the CSS is wrapped in cascade layers, and the
         // `display … !important` rules move to `tc.guards`.
         // Refreshed for #162: the ten shared palette colors (30 `--tc-*` tokens).
+        // Refreshed for #213: the `.hljs-ln` (line numbers) table takes back its
+        // borders, margin, alignment and gap from the vendored table rules.
         const css = fs.readFileSync(MAIN_CSS);
         const hash = createHash('sha256').update(css).digest('hex');
         expect(hash).toBe(
-            '0518aab029c0920a3cb4ad5488c1c0e805f448031750ae15c428d364eddb4574'
+            'a23fee4083a8803e8bd8aa22c275271ad5df34f3da879e83b084252e489ce482'
         );
     });
 });
