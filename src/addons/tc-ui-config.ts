@@ -200,23 +200,25 @@ export class TcUiConfig {
      * Callback of the `C` binding: opens the slide selector on a plain
      * keydown, no modifier (copy shortcuts Ctrl/Cmd+C, Alt, Shift), not an
      * auto-repeat, and not while the user is typing in an input-like element.
+     * An already open UI is `openUI()`'s guard, the only one.
+     * Reveal's `triggerKey()` calls it with a bare `{ keyCode }`: every use of
+     * the event is optional.
      * Reveal already ignores `input`, `textarea`, `contenteditable` and the
      * modifiers; the guards stay because `select` is not covered by reveal
      * and the callback must hold on its own (issue #139: on keyup the
      * modifier state is unreliable, hence keydown).
      * @param {*} e keydown event
      */
-    openFromShortcut(e: KeyboardEvent) {
+    openFromShortcut(e: Partial<KeyboardEvent>) {
         if (
             !e.ctrlKey &&
             !e.shiftKey &&
             !e.metaKey &&
             !e.altKey &&
             !e.repeat &&
-            !this.state.show &&
             !isEditableTarget(e)
         ) {
-            e.preventDefault();
+            e.preventDefault?.();
             this.openUI();
         }
     }
@@ -348,7 +350,7 @@ export class TcUiConfig {
  * so an input inside a shadow root is detected too (a retargeted
  * `event.target` would only expose the shadow host).
  */
-function isEditableTarget(e: KeyboardEvent): boolean {
+function isEditableTarget(e: Partial<KeyboardEvent>): boolean {
     const origin = (e.composedPath?.()[0] ?? e.target) as HTMLElement | null;
     if (!origin || !origin.tagName) {
         return false;

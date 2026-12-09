@@ -128,7 +128,9 @@ When `C` does nothing, the gear button (bottom of the page) still opens the conf
 
 - `keyboard: false` in `revealOptions` (a console warning says so),
 - `?print-pdf` (reveal removes its whole keyboard in the print view),
-- the focus is inside an iframe of a slide (the key events never reach the deck).
+- the focus is inside an iframe of a slide (the key events never reach the deck),
+- reveal is paused (`B`): reveal then lets only the resume keys through, `C` does nothing until the deck is resumed,
+- the first moments of the page: the shortcut exists once reveal is initialized, about 600 ms after the gear button appears on the full demo (measured), so the button is the way in meanwhile.
 
 Add your own shortcuts the way reveal documents them, after `ThemeInitializer.init()` resolves (the `Reveal` export of the library is the same instance):
 

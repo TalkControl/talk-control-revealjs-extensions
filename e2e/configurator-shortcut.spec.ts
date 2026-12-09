@@ -17,12 +17,6 @@ const LIGHT = 'data-type=tools';
 async function load(page: Page, query = ''): Promise<void> {
     await page.goto(`/index.html?${LIGHT}${query}`);
     await waitForDeckReady(page);
-    // `isReady()` is true from the start of reveal's set-up; the binding is
-    // registered once `initialize()` has resolved, right after `ready`.
-    await page.waitForFunction(() =>
-        document.querySelector('.reveal')?.classList.contains('ready')
-    );
-    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
 }
 
 const dialogs = (page: Page) => page.locator('tc-configurator-element');
@@ -124,15 +118,34 @@ test.describe('Configurator shortcut (#67, #18)', () => {
         await load(page);
         await page.keyboard.press('c');
         await expect(page.locator(DIALOG)).toBeVisible();
-        const input = page
-            .locator('tc-configurator-element input[type="text"]')
-            .first();
-        // not every tab has a text field: the point is that nothing stacks
-        if (await input.count()) {
-            await input.focus();
-            await page.keyboard.press('c');
-        }
+        await page.locator('tc-configurator-element #presentation-tab').click();
+        // The field must exist: no silent pass when the tab changes
+        const field = page.locator('tc-presentation-element #opt-loop');
+        await expect(field).toBeVisible();
+        await field.focus();
+
+        await page.keyboard.press('c');
+
         await expect(dialogs(page)).toHaveCount(1);
+        await expect(page.locator(DIALOG)).toBeVisible();
+    });
+
+    test('a held C opens the configurator once, the key repeat does not reopen it', async ({
+        page,
+    }) => {
+        await load(page);
+        await page.keyboard.down('c');
+        await expect(page.locator(DIALOG)).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(dialogs(page)).toHaveCount(0);
+
+        // still held: the browser repeats the keydown (`repeat` is true)
+        await page.keyboard.down('c');
+        await page.evaluate(
+            () => new Promise((resolve) => setTimeout(resolve, 300))
+        );
+        await expect(dialogs(page)).toHaveCount(0);
+        await page.keyboard.up('c');
     });
 
     test('keyboard: false: C does nothing, a warning explains it, the gear button still opens', async ({

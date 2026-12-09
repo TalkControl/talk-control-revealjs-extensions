@@ -267,6 +267,44 @@ describe('TcUiConfig', () => {
             expect(tcUiConfig['state'].show).toBe(false);
         });
 
+        it('prevents the default of the keydown that opens the UI, so no c is typed into the dialog', () => {
+            vi.spyOn(tcUiConfig, 'resetOrCreateUI').mockImplementation(
+                () => {}
+            );
+            const keyEvent = new KeyboardEvent('keydown', {
+                key: 'c',
+                cancelable: true,
+            });
+
+            tcUiConfig.openFromShortcut(keyEvent);
+
+            expect(tcUiConfig['state'].show).toBe(true);
+            expect(keyEvent.defaultPrevented).toBe(true);
+        });
+
+        it('does not throw when reveal calls the callback with a bare { keyCode } (Reveal.triggerKey)', () => {
+            vi.spyOn(tcUiConfig, 'resetOrCreateUI').mockImplementation(
+                () => {}
+            );
+            const callback = reveal.addKeyBinding.mock.calls[0][1] as (
+                e: unknown
+            ) => void;
+
+            expect(() => callback({ keyCode: 67 })).not.toThrow();
+            expect(tcUiConfig['state'].show).toBe(true);
+        });
+
+        it('opens once, with no second render, when the callback is called while it is open', () => {
+            const render = vi
+                .spyOn(tcUiConfig, 'resetOrCreateUI')
+                .mockImplementation(() => {});
+
+            tcUiConfig.openFromShortcut(new KeyboardEvent('keydown'));
+            tcUiConfig.openFromShortcut(new KeyboardEvent('keydown'));
+
+            expect(render).toHaveBeenCalledTimes(1);
+        });
+
         it('should not open UI on an auto-repeated "c" keydown', () => {
             tcUiConfig.openFromShortcut(
                 new KeyboardEvent('keydown', { key: 'c', repeat: true })
