@@ -1,5 +1,6 @@
 import { type Page, expect, test } from '@playwright/test';
 
+import { AxeBuilder } from '@axe-core/playwright';
 import { waitForDeckReady } from './helpers';
 
 /**
@@ -240,30 +241,89 @@ test.describe('Configurator dialog accessibility (issue #106)', () => {
         expect(closeCount).toBe(1);
     });
 
-    test('Tab reaches the "RevealJS" tab and Enter activates it', async ({
+    test('the tabs use a roving tabindex: Tab reaches the selected tab, the arrow keys move to the others', async ({
         page,
         browserName,
     }) => {
         const keys = tabKeys(browserName);
         const dialog = page.locator(DIALOG_SELECTOR);
-        const revealjsTab = page.locator(
-            'tc-configurator-element #revealjs-tab'
-        );
+        const tab = (id: string) =>
+            page.locator(`tc-configurator-element #${id}-tab`);
 
         await page.keyboard.press('c');
         await expect(dialog).toBeVisible();
 
-        // Close button -> "Talk Control" tab -> "RevealJS" tab.
+        // Close button -> the selected tab only ("Talk Control").
         for (
             let i = 0;
-            i < 3 && !(await revealjsTab.evaluate(isFocused));
+            i < 2 && !(await tab('talk-control').evaluate(isFocused));
             i++
         ) {
             await page.keyboard.press(keys.forward);
         }
-        await expect(revealjsTab).toBeFocused();
+        await expect(tab('talk-control')).toBeFocused();
+        await expect(tab('presentation')).toHaveAttribute('tabindex', '-1');
 
-        await page.keyboard.press('Enter');
-        await expect(revealjsTab).toHaveAttribute('aria-selected', 'true');
+        await page.keyboard.press('ArrowRight');
+        await expect(tab('presentation')).toBeFocused();
+        await expect(tab('presentation')).toHaveAttribute(
+            'aria-selected',
+            'true'
+        );
+
+        await page.keyboard.press('End');
+        await expect(tab('revealjs')).toBeFocused();
+        await expect(tab('revealjs')).toHaveAttribute('aria-selected', 'true');
+
+        await page.keyboard.press('Home');
+        await expect(tab('talk-control')).toBeFocused();
+    });
+
+    test('Tab goes from the selected tab into its panel, which is a tab stop', async ({
+        page,
+        browserName,
+    }) => {
+        const keys = tabKeys(browserName);
+        await page.keyboard.press('c');
+        await expect(page.locator(DIALOG_SELECTOR)).toBeVisible();
+        const presentationTab = page.locator(
+            'tc-configurator-element #presentation-tab'
+        );
+        await presentationTab.click();
+        await expect(presentationTab).toBeFocused();
+
+        await page.keyboard.press(keys.forward);
+        await expect(
+            page.locator('tc-configurator-element #presentation-panel')
+        ).toBeFocused();
+    });
+
+    test('the Presentation tab has no accessibility violation (axe, WCAG A and AA)', async ({
+        page,
+    }) => {
+        await page.keyboard.press('c');
+        await expect(page.locator(DIALOG_SELECTOR)).toBeVisible();
+        await page.locator('tc-configurator-element #presentation-tab').click();
+        // open every group: axe only sees what is displayed
+        await page
+            .locator('tc-presentation-element details:not([open]) summary')
+            .evaluateAll((summaries) =>
+                summaries.forEach((summary) => (summary as HTMLElement).click())
+            );
+        await expect(
+            page.locator('tc-presentation-element #opt-previewLinks')
+        ).toBeVisible();
+
+        const results = await new AxeBuilder({ page })
+            .include([['tc-configurator-element', '#presentation-panel']])
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+            .analyze();
+
+        expect(
+            results.violations.map((v) => ({
+                id: v.id,
+                nodes: v.nodes.map((n) => n.target),
+            }))
+        ).toEqual([]);
     });
 });

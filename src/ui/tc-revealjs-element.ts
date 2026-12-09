@@ -8,13 +8,14 @@ interface ShortcutConfig {
 }
 
 interface RevealConfig {
-    navigationMode?: 'linear' | 'grid';
+    /** Chosen in the "Presentation" tab; only changes which shortcuts are listed. */
+    navigationMode?: unknown;
 }
 
 @customElement('tc-revealjs-element')
 export class TcRevealjsElement extends LitElement {
     @property({ type: Object })
-    revealOptions: RevealConfig = { navigationMode: 'grid' };
+    revealOptions: RevealConfig = {};
 
     @state()
     private shortcuts: Record<string, ShortcutConfig> = {};
@@ -98,17 +99,6 @@ export class TcRevealjsElement extends LitElement {
             color: #333;
         }
 
-        .navigation-mode {
-            margin-bottom: 20px;
-            padding: 12px;
-            border-radius: 4px;
-        }
-
-        .navigation-mode label {
-            margin-right: 16px;
-            cursor: pointer;
-        }
-
         .button-footer {
             display: flex;
             justify-content: center;
@@ -152,7 +142,6 @@ export class TcRevealjsElement extends LitElement {
     `;
 
     protected firstUpdated() {
-        this.revealOptions = { navigationMode: 'grid' };
         this.updateShortcuts();
     }
 
@@ -253,21 +242,6 @@ export class TcRevealjsElement extends LitElement {
         this.shortcuts = shortcuts;
     }
 
-    private handleNavigationModeChange(event: Event) {
-        const target = event.target as HTMLInputElement;
-        this.revealOptions = {
-            ...this.revealOptions,
-            navigationMode: target.value as 'linear' | 'grid',
-        };
-
-        this.dispatchEvent(
-            new CustomEvent('reveal-options-changed', {
-                detail: { revealOptions: this.revealOptions },
-                bubbles: true,
-            })
-        );
-    }
-
     private handleShortcutChange(shortcutId: string, newKeys: string) {
         this.shortcuts = {
             ...this.shortcuts,
@@ -296,30 +270,6 @@ export class TcRevealjsElement extends LitElement {
 
     render() {
         return html`
-            <div class="navigation-mode">
-                <h2>Navigation Mode</h2>
-                <label>
-                    <input
-                        type="radio"
-                        name="navigationMode"
-                        value="grid"
-                        .checked=${this.revealOptions.navigationMode === 'grid'}
-                        @change=${this.handleNavigationModeChange} />
-                    Grid (2D navigation)
-                </label>
-                <label>
-                    <input
-                        type="radio"
-                        name="navigationMode"
-                        value="linear"
-                        .checked=${
-                            this.revealOptions.navigationMode === 'linear'
-                        }
-                        @change=${this.handleNavigationModeChange} />
-                    Linear (1D navigation)
-                </label>
-            </div>
-
             <div
                 class="shortcuts-container"
                 role="table"

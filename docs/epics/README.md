@@ -29,6 +29,7 @@ Statuses: `todo`, `in progress`, `in review`, `waiting` (blocked by another issu
 | [Safety nets](./safety-nets.md)             | complete accessible demo, automatic checks so that manual checks stay minimal | #169, #170, #174, #177 | #169 (#168 is done)      |
 | [Mermaid](./mermaid.md)                     | diagrams in the colors and style of the deck, drawn step by step              | #162, #167             | after safety nets        |
 | [Components](./components.md)               | cards, and research on further components                                     | #136, #172, #178       | after the shared palette |
+| [Reveal options](./reveal-options.md)       | reveal options from the code and in the configurator                          | #67                    | review PR 2 of #67       |
 | [Skills and agents](./skills-and-agents.md) | how-to skills shipped in the package, UX and UI agents for the team           | #141, #166             | after components         |
 
 ## Template of an epic file

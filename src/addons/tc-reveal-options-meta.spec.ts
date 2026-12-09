@@ -9,15 +9,15 @@ const countOf = (group: string) =>
     REVEAL_OPTIONS_META.filter((m) => m.group === group).length;
 
 describe('REVEAL_OPTIONS_META', () => {
-    it('exposes the 42 editable options (41 + preventIframeAutoFocus)', () => {
-        expect(REVEAL_OPTIONS_META).toHaveLength(42);
-        expect(new Set(REVEAL_OPTIONS_META.map((m) => m.key)).size).toBe(42);
+    it('exposes the 40 editable options (width and height stay code-only)', () => {
+        expect(REVEAL_OPTIONS_META).toHaveLength(40);
+        expect(new Set(REVEAL_OPTIONS_META.map((m) => m.key)).size).toBe(40);
     });
 
     it('groups them as planned', () => {
         expect(countOf('navigation')).toBe(11);
         expect(countOf('transitions')).toBe(7);
-        expect(countOf('display')).toBe(12);
+        expect(countOf('display')).toBe(10);
         expect(countOf('advanced')).toBe(2);
         expect(countOf('controls')).toBe(4);
         expect(countOf('fragments')).toBe(2);
@@ -26,6 +26,9 @@ describe('REVEAL_OPTIONS_META', () => {
 
     it.each([
         'keyboard',
+        'width',
+        'height',
+        'pdfPageHeightOffset',
         'keyboardCondition',
         'plugins',
         'dependencies',
@@ -48,6 +51,15 @@ describe('REVEAL_OPTIONS_META', () => {
             if (meta.min !== undefined && meta.max !== undefined) {
                 expect(meta.min, meta.key).toBeLessThan(meta.max);
             }
+        }
+    });
+
+    it('gives every option a default that its own validation accepts', () => {
+        for (const meta of REVEAL_OPTIONS_META) {
+            expect(
+                isValidRevealOptionValue(meta.key, meta.default),
+                `${meta.key} default ${String(meta.default)}`
+            ).toBe(true);
         }
     });
 
