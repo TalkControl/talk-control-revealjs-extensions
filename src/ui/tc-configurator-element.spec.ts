@@ -660,6 +660,59 @@ describe('TcConfiguratorElement (issue #106 - a11y)', () => {
             expect(group.open).toBe(true);
         });
 
+        it('opens the group of EVERY invalid field (not only the first) and focuses the first', async () => {
+            await open();
+            const typeNumber = async (key: string, value: string) => {
+                const input = control(key);
+                input.value = value;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                await element.updateComplete;
+                await presentation().updateComplete;
+            };
+            await typeNumber('margin', '5'); // display, collapsed
+            await typeNumber('mobileViewDistance', '99'); // advanced, collapsed
+            const isOpen = (group: string) =>
+                presentation().shadowRoot!.querySelector<HTMLDetailsElement>(
+                    `details[data-group="${group}"]`
+                )!.open;
+            expect(isOpen('display') || isOpen('advanced')).toBe(false);
+
+            await apply();
+            await element.updateComplete;
+            await presentation().updateComplete;
+
+            expect(isOpen('display')).toBe(true);
+            expect(isOpen('advanced')).toBe(true);
+            expect(presentation().shadowRoot!.activeElement?.id).toBe(
+                'opt-margin'
+            );
+        });
+
+        it('empties the search before focusing an invalid field, so it is on screen', async () => {
+            await open();
+            const input = control('margin');
+            input.value = '5';
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            await element.updateComplete;
+            await presentation().updateComplete;
+            const search = presentation().shadowRoot!.querySelector(
+                '#search-options'
+            ) as HTMLInputElement;
+            search.value = 'wheel';
+            search.dispatchEvent(new Event('input', { bubbles: true }));
+            await presentation().updateComplete;
+            expect(control('margin')).toBeNull();
+
+            await apply();
+            await element.updateComplete;
+            await presentation().updateComplete;
+
+            expect(search.value).toBe('');
+            expect(presentation().shadowRoot!.activeElement?.id).toBe(
+                'opt-margin'
+            );
+        });
+
         it('a second Apply without reopening does not apply again', async () => {
             await open();
             await change('transition', '"zoom"');

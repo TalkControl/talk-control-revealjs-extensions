@@ -13,6 +13,31 @@ export function codeValue(base: RevealOptions, key: string): unknown {
     return metaOf(key)?.default;
 }
 
+/**
+ * Whether two values of an option mean the same. `autoSlide` is the one
+ * option where `0` and `false` are the same thing (no automatic advance), and
+ * the form gives `false` when its field is emptied.
+ */
+export function sameOptionValue(key: string, a: unknown, b: unknown): boolean {
+    if (key === 'autoSlide') {
+        const off = (v: unknown) => v === 0 || v === false;
+        if (off(a) && off(b)) return true;
+    }
+    return a === b;
+}
+
+/**
+ * The one definition of "modified": the value differs from the code value.
+ * The counter, the badge, the revert button and the session storage all use it.
+ */
+export function isModified(
+    base: RevealOptions,
+    value: unknown,
+    key: string
+): boolean {
+    return !sameOptionValue(key, value, codeValue(base, key));
+}
+
 /** The value in force once the session layer is on top of the code. */
 export function effectiveValue(
     base: RevealOptions,
@@ -67,8 +92,8 @@ export function planRevealApply({
         if (!(key in next)) continue;
 
         const value = next[key];
-        if (value !== codeValue(base, key)) session[key] = value;
-        if (value !== effectiveValue(base, saved, key)) {
+        if (isModified(base, value, key)) session[key] = value;
+        if (!sameOptionValue(key, value, effectiveValue(base, saved, key))) {
             if (needsReload(key)) reload = true;
             else live[key] = value;
         }

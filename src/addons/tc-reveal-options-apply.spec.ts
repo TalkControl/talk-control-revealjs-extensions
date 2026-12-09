@@ -1,6 +1,7 @@
 import {
     codeValue,
     effectiveValue,
+    isModified,
     planRevealApply,
 } from './tc-reveal-options-apply';
 import { describe, expect, it } from 'vitest';
@@ -118,5 +119,56 @@ describe('planRevealApply', () => {
 
         expect(result.session).toEqual({ loop: true });
         expect(result.live).toEqual({ loop: true });
+    });
+});
+
+describe('isModified (the one definition of "modified")', () => {
+    it('is true only when the value differs from the code value', () => {
+        const base = { transition: 'none' } as RevealOptions;
+        expect(isModified(base, 'zoom', 'transition')).toBe(true);
+        expect(isModified(base, 'none', 'transition')).toBe(false);
+    });
+
+    it('measures against the reveal default when the code sets nothing', () => {
+        expect(isModified({}, true, 'loop')).toBe(true);
+        expect(isModified({}, false, 'loop')).toBe(false);
+    });
+
+    it('tells null and false apart', () => {
+        expect(
+            isModified({ autoPlayMedia: null }, false, 'autoPlayMedia')
+        ).toBe(true);
+    });
+});
+
+describe('isModified: autoSlide 0 and false both mean "no automatic advance"', () => {
+    it('is not modified when the code gives 0 and the field is emptied (false)', () => {
+        expect(isModified({ autoSlide: 0 }, false, 'autoSlide')).toBe(false);
+        expect(isModified({}, false, 'autoSlide')).toBe(false);
+        expect(isModified({ autoSlide: false }, 0, 'autoSlide')).toBe(false);
+    });
+
+    it('is modified when the code gives 0 and the field holds a delay', () => {
+        expect(isModified({ autoSlide: 0 }, 5000, 'autoSlide')).toBe(true);
+    });
+
+    it('is modified when the code gives a delay and the field is emptied or 0', () => {
+        expect(isModified({ autoSlide: 5000 }, false, 'autoSlide')).toBe(true);
+        expect(isModified({ autoSlide: 5000 }, 0, 'autoSlide')).toBe(true);
+    });
+
+    it('does not apply to other options (false stays different from 0)', () => {
+        expect(isModified({ margin: 0 }, false, 'margin')).toBe(true);
+    });
+
+    it('feeds the apply plan too: nothing to save nor to configure', () => {
+        const plan = planRevealApply({
+            base: { autoSlide: 0 },
+            saved: {},
+            next: { autoSlide: false },
+            lockedKeys: new Set(),
+        });
+        expect(plan.session).toEqual({});
+        expect(plan.live).toEqual({});
     });
 });
