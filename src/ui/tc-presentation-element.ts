@@ -12,9 +12,11 @@ import {
     RevealOptions,
     isValidRevealOptionValue,
 } from '../addons/tc-reveal-options-meta';
-import { customElement, property } from 'lit/decorators.js';
-import { codeValue } from '../addons/tc-reveal-options-apply';
+import { codeValue, isModified } from '../addons/tc-reveal-options-apply';
+import { customElement, property, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
+import { matchingKeys } from '../addons/tc-reveal-options-search';
+import { repeat } from 'lit/directives/repeat.js';
 
 const GROUP_ORDER: RevealOptionGroup[] = [
     'navigation',
@@ -59,6 +61,11 @@ export class TcPresentationElement extends LitElement {
     @property({ attribute: false })
     openGroups: readonly RevealOptionGroup[] | null = null;
 
+    /** The search field. Empty: every option is shown, the groups as the owner keeps them. */
+    @state() private query = '';
+    /** Escape emptied the field on keydown: its keyup must not close the dialog. */
+    private swallowEscapeUp = false;
+
     private get texts() {
         return UI_TEXTS[resolveUiLang(this.lang)];
     }
@@ -88,18 +95,74 @@ export class TcPresentationElement extends LitElement {
         return max !== undefined ? fill(t.errorMax) : t.errorNumber;
     }
 
+    /**
+     * The one definition of "modified" (counter, badge, revert button): a
+     * valid value, not locked by the URL, that differs from the code value.
+     */
+    private isModifiedField(meta: RevealOptionMeta): boolean {
+        const value = this.currentValue(meta);
+        return (
+            !this.lockedKeys.includes(meta.key as string) &&
+            isValidRevealOptionValue(meta.key, value) &&
+            isModified(this.base, value, meta.key as string)
+        );
+    }
+
     private changedCount(): number {
-        return REVEAL_OPTIONS_META.filter(
-            (meta) =>
-                !this.lockedKeys.includes(meta.key) &&
-                isValidRevealOptionValue(meta.key, this.currentValue(meta)) &&
-                this.currentValue(meta) !== codeValue(this.base, meta.key)
-        ).length;
+        return REVEAL_OPTIONS_META.filter((meta) => this.isModifiedField(meta))
+            .length;
+    }
+
+    /** Empties the search, so every field is on screen (the owner calls it before focusing a field). */
+    clearSearch() {
+        this.query = '';
+    }
+
+    private onSearchInput = (e: Event) => {
+        this.query = (e.target as HTMLInputElement).value;
+    };
+
+    /**
+     * Escape in the search field empties it first. The dialog closes on the
+     * keyup of Escape, so a keydown that emptied the field also swallows the
+     * matching keyup; an Escape on an empty field goes through and closes.
+     */
+    private onSearchKeydown = (e: KeyboardEvent) => {
+        if (e.key !== 'Escape') return;
+        // Escape cancels an IME composition: it must not empty the field
+        if (e.isComposing || e.keyCode === 229) return;
+        const input = e.target as HTMLInputElement;
+        if (input.value === '' && this.query === '') return;
+        e.preventDefault();
+        e.stopPropagation();
+        input.value = '';
+        this.query = '';
+        this.swallowEscapeUp = true;
+    };
+
+    private onSearchKeyup = (e: KeyboardEvent) => {
+        if (e.key !== 'Escape' || !this.swallowEscapeUp) return;
+        this.swallowEscapeUp = false;
+        e.stopPropagation();
+    };
+
+    private revert(meta: RevealOptionMeta) {
+        const key = meta.key as string;
+        // focus first: the button is about to disappear with the modification
+        this.renderRoot.querySelector<HTMLElement>(`#opt-${key}`)?.focus();
+        this.dispatchEvent(
+            new CustomEvent('option-changed', {
+                detail: { key, value: codeValue(this.base, key) },
+            })
+        );
     }
 
     render() {
         const lang = resolveUiLang(this.lang);
         const t = this.texts;
+        const searching = this.query.trim() !== '';
+        const matches = new Set(matchingKeys(this.query));
+        const count = matches.size;
         return html`
             <p class="intro">${t.intro}</p>
             <p class="legend">
@@ -108,6 +171,29 @@ export class TcPresentationElement extends LitElement {
                 >
                 ${t.reloadHint}
             </p>
+            <div class="search">
+                <label for="search-options">${t.searchLabel}</label>
+                <input
+                    id="search-options"
+                    type="search"
+                    autocomplete="off"
+                    placeholder="${t.searchPlaceholder}"
+                    .value="${live(this.query)}"
+                    @input="${this.onSearchInput}"
+                    @keydown="${this.onSearchKeydown}"
+                    @keyup="${this.onSearchKeyup}" />
+                <p
+                    class="search-status ${searching ? '' : 'empty'}"
+                    role="status">
+                    ${
+                        !searching
+                            ? ''
+                            : count === 0
+                              ? t.noResult
+                              : `${count} ${count === 1 ? t.optionOne : t.optionMany}`
+                    }
+                </p>
+            </div>
             <div class="toolbar">
                 <p class="changed-count" role="status">
                     ${this.changedCount()} ${t.changed}
@@ -122,32 +208,50 @@ export class TcPresentationElement extends LitElement {
                     ${t.reset}
                 </button>
             </div>
-            ${GROUP_ORDER.map((group) => {
-                const metas = REVEAL_OPTIONS_META.filter(
-                    (m) => m.group === group
-                );
-                if (metas.length === 0) return nothing;
-                return html`
-                    <details
-                        data-group="${group}"
-                        ?open="${(this.openGroups ?? OPEN_GROUPS).includes(group)}"
-                        @toggle="${(e: Event) =>
-                            this.dispatchEvent(
-                                new CustomEvent('group-toggled', {
-                                    detail: {
-                                        group,
-                                        open: (e.target as HTMLDetailsElement)
-                                            .open,
-                                    },
-                                })
-                            )}">
-                        <summary>
-                            ${GROUP_LABELS[lang][group]} (${metas.length})
-                        </summary>
-                        ${metas.map((meta) => this.renderField(meta))}
-                    </details>
-                `;
-            })}
+            ${repeat(
+                GROUP_ORDER,
+                (group) => group,
+                (group) => {
+                    const metas = REVEAL_OPTIONS_META.filter(
+                        (m) =>
+                            m.group === group &&
+                            (!searching || matches.has(m.key as string))
+                    );
+                    if (metas.length === 0) return nothing;
+                    // a search opens the groups that have a result; the owner's
+                    // open state is left alone, so emptying the search restores it
+                    const open =
+                        searching ||
+                        (this.openGroups ?? OPEN_GROUPS).includes(group);
+                    return html`
+                        <details
+                            data-group="${group}"
+                            ?open="${open}"
+                            @toggle="${(e: Event) => {
+                                if (this.query.trim() !== '') return;
+                                this.dispatchEvent(
+                                    new CustomEvent('group-toggled', {
+                                        detail: {
+                                            group,
+                                            open: (
+                                                e.target as HTMLDetailsElement
+                                            ).open,
+                                        },
+                                    })
+                                );
+                            }}">
+                            <summary>
+                                ${GROUP_LABELS[lang][group]} (${metas.length})
+                            </summary>
+                            ${repeat(
+                                metas,
+                                (meta) => meta.key,
+                                (meta) => this.renderField(meta)
+                            )}
+                        </details>
+                    `;
+                }
+            )}
         `;
     }
 
@@ -171,6 +275,7 @@ export class TcPresentationElement extends LitElement {
             .filter(Boolean)
             .join(' ');
         const codeLabel = String(codeValue(this.base, key));
+        const modified = this.isModifiedField(meta);
 
         return html`
             <div class="field" data-option="${key}">
@@ -189,6 +294,25 @@ export class TcPresentationElement extends LitElement {
                     }
                 </label>
                 ${this.renderControl(meta, value, locked, describedBy, invalid)}
+                ${
+                    modified
+                        ? html`<div class="state">
+                              <span class="badge-modified"
+                                  ><span aria-hidden="true">✎</span>
+                                  ${t.modified}</span
+                              >
+                              <button
+                                  type="button"
+                                  id="revert-${key}"
+                                  class="secondary revert-option"
+                                  aria-label="${t.resetOptionBefore} ${text.label} ${t.resetOptionAfter}"
+                                  @click="${() => this.revert(meta)}">
+                                  <span aria-hidden="true">↺</span>
+                                  ${t.resetOptionBefore}
+                              </button>
+                          </div>`
+                        : nothing
+                }
                 <p id="desc-${key}" class="description">
                     ${text.description}
                     <span class="code-value"
@@ -251,7 +375,7 @@ export class TcPresentationElement extends LitElement {
                     (option) =>
                         html`<option
                             value="${JSON.stringify(option)}"
-                            ?selected="${option === value}">
+                            .selected="${live(option === value)}">
                             ${String(option)}
                         </option>`
                 )}
@@ -371,6 +495,54 @@ export class TcPresentationElement extends LitElement {
         }
         .legend .badge-reload {
             margin: 0 4px 0 0;
+        }
+        .search {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px 12px;
+            margin-bottom: 8px;
+        }
+        .search label {
+            font-weight: 600;
+        }
+        .search input[type='search'] {
+            flex: 1 1 220px;
+            min-width: 0;
+            font: inherit;
+            padding: 6px 8px;
+        }
+        .search-status {
+            flex-basis: 100%;
+            margin: 0;
+            min-height: 1.4em;
+            font-size: 0.875rem;
+            color: #555;
+        }
+        /* nothing to announce: no gap, the live region stays in the DOM */
+        .search-status.empty {
+            min-height: 0;
+        }
+        .state {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+        .badge-modified {
+            padding: 0 6px;
+            border: 1px solid #174ea6;
+            border-radius: 3px;
+            background: #e8f0fe;
+            color: #174ea6;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .revert-option {
+            padding: 2px 10px;
+            font-size: 0.8125rem;
         }
         .error {
             grid-column: 1 / -1;

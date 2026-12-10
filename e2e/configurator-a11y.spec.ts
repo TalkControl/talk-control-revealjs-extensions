@@ -1,6 +1,7 @@
 import { type Page, expect, test } from '@playwright/test';
 
 import { AxeBuilder } from '@axe-core/playwright';
+import { REVEAL_OPTIONS_META } from '../src/addons/tc-reveal-options-meta';
 import { waitForDeckReady } from './helpers';
 
 /**
@@ -346,6 +347,12 @@ test.describe('Configurator dialog accessibility (issue #106)', () => {
             await expect(
                 page.locator('tc-presentation-element #opt-previewLinks')
             ).toBeVisible();
+            // two modified fields: their revert buttons are tab stops too
+            await page.locator('tc-presentation-element #opt-loop').check();
+            await page.locator('tc-presentation-element #opt-rtl').check();
+            await expect(
+                page.locator('tc-presentation-element #revert-rtl')
+            ).toBeVisible();
 
             // What a keyboard user must be able to reach.
             const expected = await page.evaluate(() => {
@@ -364,12 +371,16 @@ test.describe('Configurator dialog accessibility (issue #106)', () => {
                     ...Array.from(panel.querySelectorAll('summary')).map(
                         (s) => `summary:${s.textContent!.trim()}`
                     ),
+                    // the search field is one of the inputs; the revert buttons too
                     ...Array.from(
-                        panel.querySelectorAll('input:not([disabled]), select')
+                        panel.querySelectorAll(
+                            'input:not([disabled]), select, button.revert-option'
+                        )
                     ).map((e) => e.id),
                 ];
             });
-            expect(expected.length).toBeGreaterThan(40);
+            // every option has a control, plus summaries, buttons and the search
+            expect(expected.length).toBeGreaterThan(REVEAL_OPTIONS_META.length);
 
             // Start at an end of the dialog with an explicit focus(): after a
             // mouse click WebKit keeps the click as the starting point of
@@ -405,6 +416,70 @@ test.describe('Configurator dialog accessibility (issue #106)', () => {
                 expected.filter((id) => !visited.includes(id)),
                 `not reached by ${key}, visited: ${visited.join(' > ')}`
             ).toEqual([]);
+            // the new controls are where a user expects them
+            expect(expected).toContain('search-options');
+            expect(expected).toContain('revert-loop');
+            expect(expected).toContain('revert-rtl');
+            const step = direction === 'forward' ? 1 : -1;
+            expect(visited.indexOf('revert-loop')).toBe(
+                visited.indexOf('opt-loop') + step
+            );
+            expect(visited.indexOf('search-options')).toBe(
+                visited.indexOf('presentation-panel') + step
+            );
         });
     }
+
+    async function scanPresentation(page: Page) {
+        const results = await new AxeBuilder({ page })
+            .include([['tc-configurator-element', '#presentation-panel']])
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+            .analyze();
+        return results.violations.map((v) => ({
+            id: v.id,
+            nodes: v.nodes.map((n) => n.target),
+        }));
+    }
+
+    test('the Presentation tab has no accessibility violation while a search is active', async ({
+        page,
+    }) => {
+        await page.keyboard.press('c');
+        await expect(page.locator(DIALOG_SELECTOR)).toBeVisible();
+        await page.locator('tc-configurator-element #presentation-tab').click();
+        await page
+            .locator('tc-configurator-element #search-options')
+            .fill('slide');
+        await expect(
+            page.locator('tc-configurator-element .search-status')
+        ).toContainText('options');
+
+        expect(await scanPresentation(page)).toEqual([]);
+    });
+
+    test('the Presentation tab has no accessibility violation with modified fields and an invalid one', async ({
+        page,
+    }) => {
+        await page.keyboard.press('c');
+        await expect(page.locator(DIALOG_SELECTOR)).toBeVisible();
+        await page.locator('tc-configurator-element #presentation-tab').click();
+        await page
+            .locator(
+                'tc-configurator-element tc-presentation-element details:not([open]) summary'
+            )
+            .evaluateAll((summaries) =>
+                summaries.forEach((summary) => (summary as HTMLElement).click())
+            );
+        await page.locator('tc-configurator-element #opt-loop').check();
+        await page.locator('tc-configurator-element #opt-rtl').check();
+        await page.locator('tc-configurator-element #opt-margin').fill('5');
+        await expect(
+            page.locator('tc-configurator-element #revert-rtl')
+        ).toBeVisible();
+        await expect(
+            page.locator('tc-configurator-element #err-margin')
+        ).toBeVisible();
+
+        expect(await scanPresentation(page)).toEqual([]);
+    });
 });

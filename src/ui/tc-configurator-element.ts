@@ -322,19 +322,24 @@ export class TcConfiguratorElement extends LitElement {
         this.openGroups = open ? [...others, group] : others;
     };
 
-    /** Brings the first invalid field of the Presentation tab into view and focuses it. */
-    private async focusFirstInvalid(key: string) {
-        const group = REVEAL_OPTIONS_META.find((m) => m.key === key)!.group;
-        if (!this.openGroups.includes(group)) {
-            this.openGroups = [...this.openGroups, group];
-        }
+    /**
+     * Brings the invalid fields of the Presentation tab into view: opens the
+     * group of every one of them (not only the first), clears the search, and
+     * focuses the first in reading order.
+     */
+    private async focusFirstInvalid(keys: string[]) {
+        const groups = keys.map(
+            (key) => REVEAL_OPTIONS_META.find((m) => m.key === key)!.group
+        );
+        this.openGroups = [...new Set([...this.openGroups, ...groups])];
         this.selectedTab = 'presentation';
         await this.updateComplete;
         const view = this.shadowRoot?.querySelector('tc-presentation-element');
-        await (view as { updateComplete?: Promise<unknown> })?.updateComplete;
-        (
-            view?.shadowRoot?.getElementById(`opt-${key}`) as HTMLElement
-        )?.focus();
+        view?.clearSearch();
+        await view?.updateComplete;
+        view?.shadowRoot
+            ?.querySelector<HTMLElement>('[aria-invalid="true"]')
+            ?.focus();
     }
 
     private markTalkControlTouched = () => {
@@ -373,13 +378,13 @@ export class TcConfiguratorElement extends LitElement {
             // A value the form cannot accept blocks Apply: the errors are
             // already shown next to the fields, take the user to the first.
             const locked = new Set(this.lockedKeys);
-            const invalid = REVEAL_OPTIONS_META.find(
+            const invalid = REVEAL_OPTIONS_META.filter(
                 ({ key }) =>
                     !locked.has(key) &&
                     !isValidRevealOptionValue(key, this.revealValues[key])
-            );
-            if (invalid) {
-                void this.focusFirstInvalid(invalid.key as string);
+            ).map(({ key }) => key as string);
+            if (invalid.length > 0) {
+                void this.focusFirstInvalid(invalid);
                 return;
             }
             const next: RevealValues = { ...this.revealValues };

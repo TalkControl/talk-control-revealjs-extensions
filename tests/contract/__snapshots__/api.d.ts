@@ -303,7 +303,11 @@ export declare class TcConfiguratorElement extends LitElement {
     private focusFirstElement;
     private onConfigChanged;
     private onGroupToggled;
-    /** Brings the first invalid field of the Presentation tab into view and focuses it. */
+    /**
+     * Brings the invalid fields of the Presentation tab into view: opens the
+     * group of every one of them (not only the first), clears the search, and
+     * focuses the first in reading order.
+     */
     private focusFirstInvalid;
     private markTalkControlTouched;
     private onOptionChanged;
